@@ -124,7 +124,7 @@ Skills that start with `khe-` are in this repo. The others are by the people nam
 | A recording of the real app doing one thing: a walkthrough, a README GIF, a shot for a film | `khe-demo` | here |
 | Package something built for people who have never heard of it: three ideas as stills, a frame-by-frame render at 60 fps with the system cursor, the post's first line | `khe-package` | here |
 | A picture of the product for a page: a product shot, a cursor demo, a bento grid | `stageshow` | Benji Taylor |
-| A custom icon set for a product, or a new icon for a product-specific concept, drawn from one project DNA (`icons.yaml`) and wired into the UI | `draw-icons` | Rony Kati |
+| A custom icon set for a product, a new icon for a product-specific concept, or redrawing existing icons, drawn from one project DNA (`icons.yaml`) and wired into the UI | `draw-icons` | Rony Kati |
 | A blueprint line illustration for a page: a hero, a spot or empty-state drawing, a technical line drawing that explains one idea | `plotter` | Pasquale Vitiello |
 | Emil's own bar for UI polish and component design, by name | `emil-design-eng` | Emil Kowalski |
 | Build one animation with the right curve, duration and properties | `animate` | Emil Kowalski |
@@ -264,7 +264,7 @@ Each pair is one question, not two skills to read.
 | `animate-expo` / `vercel-react-native-skills` | One animation, or how the whole React Native app performs? | One animation: animate-expo. Lists, native modules, the app as a whole: vercel-react-native-skills. |
 | `khe-svg` / `khe-ui` | Does the motion live inside the file, or on the page around it? | Inside the SVG: svg. On the page: khe-ui, motion lane. |
 | `khe-svg` / `khe-diagram` | An asset, or an explanation? | Icon, logo, mascot: svg. Boxes and arrows that explain: diagram. |
-| `khe-svg` / `draw-icons` | One SVG file to make, clean or animate, or a set of icons the product has no pack for? | One file, or an icon from the pack the project already uses: svg. A custom set, or new icons drawn to the project's own DNA: draw-icons. |
+| `khe-svg` / `draw-icons` | Does the project have an `icons.yaml`, or want its own icon set? | Yes: draw-icons, for every new, changed or redrawn icon. No: svg, for one file to make, clean or animate, or an icon from the pack the project uses. |
 | `khe-svg` / `khe-sticker` | An interface asset, or something sent in a chat? | Icon, logo, illustration on a page: svg. A die-cut sticker or a pack for a chat app: sticker. |
 | `khe-sound` / `khe-launch-film` | Can a user mute it? | Yes: sound, product rules. No: launch film first, then sound once picture is locked. |
 | `khe-launch-film` / `stageshow` | A rendered film the viewer cannot interrupt, or something that plays on a page? | Film: launch film. Page: stageshow. UI durations do not transfer to a film. |

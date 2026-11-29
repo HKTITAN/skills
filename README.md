@@ -200,7 +200,7 @@ npx skills add ronykax/skills --skill draw-icons
 
 | Skill | What I use it for |
 |---|---|
-| [draw-icons](https://github.com/ronykax/skills/blob/main/skills/draw-icons/SKILL.md) | A custom icon set (outline, duotone or filled) drawn from one `icons.yaml` of corners, caps, grid and gaps, linted and looked at in real-size renders, then wired into the product's UI. |
+| [draw-icons](https://github.com/ronykax/skills/blob/main/skills/draw-icons/SKILL.md) | A custom icon set (outline, duotone or filled), new icons or redraws of existing ones, drawn from one `icons.yaml` of corners, caps, grid and gaps, linted and looked at in real-size renders, then wired into the product's UI. |
 
 ### Emil Kowalski
 

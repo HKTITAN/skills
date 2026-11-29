@@ -1,6 +1,6 @@
 ---
 name: khe-svg
-description: "Creates, cleans and animates SVG files: icons, illustrations, logo reveals, stroke draw-ons, path morphs, mascots, and flat video clips turned into one editable vector file, each on the token system and moved by the engine its home allows. Use when someone asks to make or fix an SVG, says \"this icon won't recolor\", \"the export is 200 KB\", \"it rotates around the corner\", \"the morph jumps\", or wants a logo, icon or mascot to move. For page transitions, gestures and timing beyond the file use `khe-ui`; for choosing an icon pack for a product use `khe-ui`; for stickers and sticker packs use `khe-sticker`; for diagrams use `khe-diagram`."
+description: "Creates, cleans and animates SVG files: icons, illustrations, logo reveals, stroke draw-ons, path morphs, mascots, and flat video clips turned into one editable vector file, each on the token system and moved by the engine its home allows. Use when someone asks to make or fix an SVG, says \"this icon won't recolor\", \"the export is 200 KB\", \"it rotates around the corner\", \"the morph jumps\", or wants a logo, icon or mascot to move. For page transitions, gestures and timing beyond the file use `khe-ui`; for choosing an icon pack for a product use `khe-ui`; for a custom icon set drawn to the project's own rules, or any icon in a project with an `icons.yaml`, use `draw-icons`; for stickers and sticker packs use `khe-sticker`; for diagrams use `khe-diagram`."
 license: MIT
 metadata:
   author: Harshit Khemani
@@ -11,7 +11,7 @@ metadata:
 
 You own the file from the request to an SVG that ships: clean, on the project's tokens, and moving by the engine its home allows.
 
-A construction skill that works on the file and nothing else. It does not time page transitions or gestures (`khe-ui`), choose or size an icon pack for a product (`khe-ui`), draw a diagram (`khe-diagram`), design, animate or pack a sticker (`khe-sticker`), place icons inside a faux product demo (`stageshow`), or add the sound to a reveal (`khe-sound`).
+A construction skill that works on the file and nothing else. It does not time page transitions or gestures (`khe-ui`), choose or size an icon pack for a product (`khe-ui`), draw a custom icon set or change an icon in a project with an `icons.yaml` (`draw-icons`), draw a diagram (`khe-diagram`), design, animate or pack a sticker (`khe-sticker`), place icons inside a faux product demo (`stageshow`), or add the sound to a reveal (`khe-sound`).
 
 ## The one idea
 
@@ -160,10 +160,11 @@ Run with Node from this folder.
 - `khe-sticker`: a sticker of any kind, its motion and its pack are its job; this skill keeps icons, logos and general SVG.
 - `khe-sound`: a reveal that makes a sound is cued to the contact frame this skill produces.
 - `khe-ui`: it owns which icon pack the product uses and at what size; this skill only draws to match it.
+- `draw-icons`: a custom icon set drawn from one `icons.yaml`, and every new or changed icon in a project that has one, is its job. Its built SVGs are rewritten on every build, so changes go into `source/<name>.svg` through it; this skill animates a copy.
 - `stageshow`: icons going into a faux product demo are placed by it.
 - `pick-ui-library`: a resampling or timeline library is a dependency call, taken only when the morph or the choreography is the product.
 - `khe-auto`: it runs this skill's loop, with this skill's gate, as one step of a larger job.
 
-Names without the `khe-` prefix are other people's skills, not part of this one: `stageshow` is Benji Taylor's ([benjitaylor/skills](https://github.com/benjitaylor/skills)); `animate`, `emil-design-eng` and the rest are Emil Kowalski's ([emilkowalski/skills](https://github.com/emilkowalski/skills)). Install them from their own repos.
+Names without the `khe-` prefix are other people's skills, not part of this one: `stageshow` is Benji Taylor's ([benjitaylor/skills](https://github.com/benjitaylor/skills)); `animate`, `emil-design-eng` and the rest are Emil Kowalski's ([emilkowalski/skills](https://github.com/emilkowalski/skills)); `draw-icons` is Rony Kati's ([ronykax/skills](https://github.com/ronykax/skills)). Install them from their own repos.
 
 Harshit Khemani. MIT.

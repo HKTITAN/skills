@@ -106,6 +106,7 @@ The same marketplace serves the skills I use from other people, each straight fr
 /plugin install matt-pocock@kheskills
 /plugin install pasquale-vitiello@kheskills
 /plugin install pstack@kheskills
+/plugin install rony-kati@kheskills
 /plugin install vercel@kheskills
 /plugin install vercel-ui-sdk@kheskills
 ```
@@ -169,7 +170,7 @@ One table each: the problem as you would say it, and the value that fixes it.
 
 ## From others
 
-Skills by other people that I use next to mine. They are not copied here. Emil's, Benji's, Pasquale Vitiello's, Vercel's, Lauren Tan's and Matt Pocock's are linked in [`skills/`](skills) as git submodules that follow their repos automatically. Each link below goes to the original file, and `khe-auto` routes to all of them by name.
+Skills by other people that I use next to mine. They are not copied here. Emil's, Benji's, Pasquale Vitiello's, Rony Kati's, Vercel's, Lauren Tan's and Matt Pocock's are linked in [`skills/`](skills) as git submodules that follow their repos automatically. Each link below goes to the original file, and `khe-auto` routes to all of them by name.
 
 ### Benji Taylor
 
@@ -190,6 +191,16 @@ npx skills add pasqualevitiello/plotter --skill plotter
 | Skill | What I use it for |
 |---|---|
 | [plotter](https://github.com/pasqualevitiello/plotter/blob/main/skills/plotter/SKILL.md) | Blueprint line illustrations as editable SVG, each built on one construction relationship: heroes, spot and empty-state drawings, docs. The [catalogue](https://plotter.pasqualevitiello.com/) shows the grammar. |
+
+### Rony Kati
+
+```sh
+npx skills add ronykax/skills --skill draw-icons
+```
+
+| Skill | What I use it for |
+|---|---|
+| [draw-icons](https://github.com/ronykax/skills/blob/main/skills/draw-icons/SKILL.md) | A custom icon set (outline, duotone or filled), new icons or redraws of existing ones, drawn from one `icons.yaml` of corners, caps, grid and gaps, linted and looked at in real-size renders, then wired into the product's UI. |
 
 ### Emil Kowalski
 

@@ -270,6 +270,10 @@
 	path = skills/pocock-tdd
 	url = https://github.com/mattpocock/skills.git
 	update = none
+[submodule "skills/draw-icons"]
+	path = skills/draw-icons
+	url = https://github.com/ronykax/skills.git
+	update = none
 [submodule "skills/plotter"]
 	path = skills/plotter
 	url = https://github.com/pasqualevitiello/plotter.git

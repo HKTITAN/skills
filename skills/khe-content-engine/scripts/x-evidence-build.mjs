@@ -25,6 +25,7 @@ const REFRESH = 'scripts/x-evidence-refresh.mjs'
 const OUTLIER = 5
 const PATTERN_MIN_POSTS = 3 // outlier posts a pattern needs
 const PATTERN_MIN_COMPANIES = 3 // different companies those posts must come from
+const THIN_PAIR = 20 // posts in a pair below which one post moves its rate by more than 5 points
 const FIRST_LINE_MAX = 140 // characters of a post's first line shown
 const EXAMPLES_PER_PATTERN = 5
 const EXAMPLES_PER_MARKET = 8
@@ -208,6 +209,14 @@ const tenth = listLens[9]
 const shorter = companies.filter((c) => (slugCount[c.slug] || 0) > 0 && (slugCount[c.slug] || 0) < (num(c.posts30d) || 0)).length
 const equal = companies.filter((c) => (slugCount[c.slug] || 0) > 0 && (slugCount[c.slug] || 0) === (num(c.posts30d) || 0)).length
 const longer = companies.filter((c) => (slugCount[c.slug] || 0) > (num(c.posts30d) || 0)).length
+const partial = companies.filter((c) => (slugCount[c.slug] || 0) > 0 && (slugCount[c.slug] || 0) < (num(c.posts30d) || 0))
+const listedViews = {}
+for (const p of listed) listedViews[p.slug] = (listedViews[p.slug] || 0) + (p.views || 0)
+const partialListed = sum(partial.map((c) => slugCount[c.slug]))
+const partialReported = sum(partial.map((c) => num(c.posts30d) || 0))
+const partialListedViews = sum(partial.map((c) => listedViews[c.slug] || 0))
+const partialReportedViews = sum(partial.map((c) => num(c.views30d) || 0))
+const skew = `For the ${fmt(partial.length)} teams whose list is shorter than their reported count, the posts returned are ${pct(partialListed, partialReported)} of the posts those teams report (${fmt(partialListed)} of ${fmt(partialReported)}) and carry ${pct(partialListedViews, partialReportedViews)} of the views they report (${fmt(partialListedViews)} of ${fmt(partialReportedViews)}), so the returned posts skew large`
 const noneListedNoPosts = companies.filter((c) => !slugCount[c.slug] && !(num(c.posts30d) > 0)).length
 const noneListedHadPosts = companies.filter((c) => !slugCount[c.slug] && num(c.posts30d) > 0).length
 const biggest = [...companies].sort((a, b) => (num(b.posts30d) || 0) - (num(a.posts30d) || 0) || cmp(a.slug, b.slug))[0]
@@ -221,6 +230,7 @@ const limits = [
   `The winning-post lists hold each window's biggest posts and biggest outliers, not every post (${fmt(winning['24h'].length)} for 24 hours, ${fmt(winning['7d'].length)} for 7 days, ${fmt(winning['30d'].length)} for 30 days). The source leaves out posts that look promoted.`,
   `The per-team post lists are what the API returned for the 30-day window: ${fmt(listed.length)} posts across ${fmt(teamsWithPosts)} of ${fmt(companies.length)} teams, against ${fmt(postsClaimed)} posts the teams' own posts30d counters add up to. The lists are not complete: for ${fmt(shorter)} teams the list is shorter than the team's posts30d, for ${fmt(equal)} it is equal, for ${fmt(longer)} it is longer; ${fmt(noneListedNoPosts)} teams report no posts and ${fmt(noneListedHadPosts)} report posts but returned none.`,
   `There is no single cap on a team list. The longest list is ${fmt(maxList)} posts (${fmt(atMax)} teams) and the ten longest hold ${fmt(tenth)} to ${fmt(maxList)}, while the busiest team, ${esc(biggest.name)}, reports ${fmt(num(biggest.posts30d))} posts and returned ${fmt(slugCount[biggest.slug] || 0)}. The API documents no cap and the data does not show the rule it used, so read a team list as the posts the API chose to return, never as a count of how much a team posts.`,
+  `${skew}. That is an observation about this pull, not a rule the source states: a share counted over these lists is probably higher than it would be over every post.`,
   `Post text in the lists is cut at ${fmt(maxTextLen)} characters, so a long post ends mid-sentence. ${replacedSurrogates ? `${fmt(replacedSurrogates)} lone surrogate characters (the broken half of an emoji, left where the cut fell) were replaced with the Unicode replacement character; that is the only change made to any text.` : 'No text was changed.'}`,
   'Rosters come from each company\'s official X affiliates and public bios, so a person can be missing. people.csv (the people the API listed with 30-day numbers) and roster.csv (each team\'s roster) hold different sets of people and were not reconciled.',
   `The multiple (timesTheirUsual) is a post's views divided by the author's own typical post, as the source computes it; ${fmt(unrated)} posts in the analysis have none and are left out of every count that uses it. The opening label is the source's reading of a post's first words; ${fmt(unclassified)} of the ${fmt(rated(allPosts).length)} posts counted in patterns.md have no label.`,
@@ -244,7 +254,7 @@ const files = new Map()
 {
   const pats = patternsOf(allPosts)
   const lines = []
-  lines.push('# What wins on X across the 14 markets', '')
+  lines.push('# What the posts in this snapshot got on X, across the 14 markets', '')
   lines.push('Counts of what posts got in the snapshot, by how a post opens, what it carries and how long it is. It says what happened to these posts, nothing about why.', '')
   lines.push('## How to read it', '')
   lines.push(`- **Posts counted:** ${fmt(rated(allPosts).length)} posts, the team lists in \`data/posts/\` plus any post that is only in \`data/winning-posts-30d.csv\`, each once. ${fmt(unrated)} more have no multiple and are left out.`)
@@ -254,7 +264,7 @@ const files = new Map()
   lines.push(`- **Examples:** the ${EXAMPLES_PER_PATTERN} highest-viewed outlier posts of a pattern, one per company, first line only, cut at ${FIRST_LINE_MAX} characters. The follower band is the author's followers when the post was pulled.`)
   lines.push('- **Count against rate:** a pattern with many outlier posts but an outlier rate below the baseline is a common way to post, not a strong one. Read the count with the rate.')
   lines.push('- **Two "One-liner" labels:** the source uses One-liner both as an opening label and as a length label. They are different fields; a heading such as "One-liner + Text only" is the opening and the format.')
-  lines.push('- **Bias to remember:** the API returns each team\'s biggest posts, not a random sample, so every share here is higher than it would be over all posts. Compare rows with each other, not with the whole of X.', '')
+  lines.push(`- **Bias to remember:** the team lists are not a random sample. ${skew}. The source states no rule for which posts it returns, so this is what the pull shows and nothing more; a share here is probably higher than it would be over every post. Compare rows with each other, not with the whole of X.`, '')
   lines.push(`Outlier counts by market are on each market page: ${markets.map((m) => `[${m.id}](markets/${m.id}.md)`).join(', ')}. Where the data came from and its limits are in [index](index.md).`, '')
 
   lines.push('## By opening', '', dimTable(allPosts, (p) => p.opening || 'Unclassified', 'Opening'), '')
@@ -303,7 +313,7 @@ for (const m of markets) {
   } else lines.push('No hooks entry for this market in the snapshot.')
   lines.push('')
 
-  lines.push('## What wins here, by the source\'s counts (30 days)', '')
+  lines.push('## The source\'s counts of its breakout posts (30 days)', '')
   if (h30) {
     lines.push(`The source counts the ${fmt(h30.meta?.postsCounted)} breakout posts it kept for this market, not every post. "Over 5x" is posts at 5 or more times their author's usual views.`, '')
     lines.push('| Opening | Posts | Average views | Over 5x usual | Share over 5x |', '|---|---:|---:|---:|---:|')
@@ -318,8 +328,14 @@ for (const m of markets) {
   lines.push('## Outliers in the snapshot\'s posts', '')
   lines.push(`${fmt(s.outliers)} of ${fmt(s.posts)} posts counted for this market are outliers (${OUTLIER}x their author's usual or more), ${s.share}, against ${overallShare} across all markets.`)
   if (pats.length) {
-    lines.push('', `Opening and format pairs with at least ${PATTERN_MIN_POSTS} outlier posts from at least ${PATTERN_MIN_COMPANIES} companies in this market:`, '')
-    for (const p of pats.slice(0, 5)) lines.push(`- ${esc(p.opening)} + ${esc(p.format)}: ${fmt(p.outs.length)} outlier posts from ${fmt(p.companies)} companies, outlier rate ${pct(p.outs.length, p.posts)}`)
+    // Every pair, never a slice: a run reads a missing row as the evidence being silent. Highest rate first, since a row leads on its rate and never on its count.
+    const byRate = [...pats].sort((a, b) => b.outs.length / b.posts - a.outs.length / a.posts || b.posts - a.posts || cmp(a.opening, b.opening) || cmp(a.format, b.format))
+    const gap = (p) => { const d = Number(((p.outs.length / p.posts) * 100).toFixed(1)) - Number(s.share.replace('%', '')); return `${d > 0 ? '+' : ''}${d.toFixed(1)} points` }
+    lines.push('', `Every opening and format pair with at least ${PATTERN_MIN_POSTS} outlier posts from at least ${PATTERN_MIN_COMPANIES} companies in this market, ${fmt(byRate.length)} in all, highest outlier rate first. "Posts in the pair" is every counted post with that opening and format, and the outlier rate is the outlier posts over it. The market's baseline is ${s.share}. One post moves a pair's rate by 100 divided by its posts, so under ${THIN_PAIR} posts one post moves it by more than 5 points.`, '')
+    lines.push(`| Opening and format | Outlier posts | Companies | Posts in the pair | Outlier rate | Against the ${s.share} baseline |`, '|---|---:|---:|---:|---:|---:|')
+    const before = lines.length
+    for (const p of byRate) lines.push(`| ${esc(p.opening)} + ${esc(p.format)} | ${fmt(p.outs.length)} | ${fmt(p.companies)} | ${fmt(p.posts)} | ${pct(p.outs.length, p.posts)} | ${gap(p)} |`)
+    if (lines.length - before !== pats.length) die(`markets/${m.id}.md says it lists every pair (${pats.length}) and lists ${lines.length - before}`)
   } else {
     lines.push('', `No opening and format pair reaches ${PATTERN_MIN_POSTS} outlier posts from ${PATTERN_MIN_COMPANIES} companies in this market, so this page does not claim a pattern for it. Use the source's counts above with care and [patterns](../patterns.md) for the cross-market view.`)
   }
@@ -349,7 +365,7 @@ for (const m of markets) {
   const top = companies.filter((c) => c.market === m.id).sort((a, b) => (num(b.views30d) || 0) - (num(a.views30d) || 0) || cmp(a.slug, b.slug)).slice(0, TOP_COMPANIES_PER_MARKET)
   for (const c of top) lines.push(`| ${esc(c.name)} | ${fmt(num(c.views30d))} | ${fmt(num(c.posts30d))} | ${sgn(num(c.growth7dPct))} | [json](../data/teams/${c.slug}.json) |`)
   lines.push('', `Every post listed for this market is in [data/posts/${m.id}.csv](../data/posts/${m.id}.csv).`)
-  files.set(`markets/${m.id}.md`, page(`x-evidence market ${m.id}`, `Benchmarks, winning openings and formats, plays, templates and example first lines for ${m.name} on X in the ${pulled.pulledOn} snapshot.`, lines.join('\n')))
+  files.set(`markets/${m.id}.md`, page(`x-evidence market ${m.id}`, `Benchmarks, outlier counts by opening and format, plays, templates and example first lines for ${m.name} on X in the ${pulled.pulledOn} snapshot.`, lines.join('\n')))
 }
 
 // ---- teams.md -------------------------------------------------------------------------------
@@ -428,8 +444,8 @@ files.set('snapshot.json', JSON.stringify(snapshot, null, 2) + '\n')
   L.push(`A reference copy of the public [EGC Tracker](${snapshot.source.url}) dataset, kept in this skill so a hook, a format or a length can be argued from posts that happened, with no API call and no key. EGC Tracker is a read-only database of how tech companies do on X through posts by their founders and employees: ${fmt(markets.length)} markets, ${fmt(companies.length)} companies and ${fmt(rosterRows)} roster entries.`, '')
   L.push(`**Source:** EGC Tracker, <${snapshot.source.url}>, pulled from its public API (<${snapshot.source.api}>) on ${pulled.pulledOn}. The API said its data was last refreshed ${pulled.dataUpdatedAt}. The dataset is EGC Tracker's work: credit it when you quote it, and read its terms before reusing the data outside this skill.`, '')
   L.push('## Read in this order', '')
-  L.push('1. [patterns](patterns.md): what wins across all markets, by opening, format and length, and the patterns that clear the source\'s three-company bar.')
-  L.push('2. [markets](markets/): one page for each of the 14 markets, with its benchmarks, plays, templates and example first lines.')
+  L.push('1. [patterns](patterns.md): what the snapshot\'s posts got across all markets, by opening, format and length, and the patterns that clear the source\'s three-company bar.')
+  L.push('2. [markets](markets/): one page for each of the 14 markets, with its benchmarks, every opening and format pair that clears the bar there, plays, templates and example first lines.')
   L.push(`3. [teams](teams.md): the ${TOP_TEAMS} teams with the most 30-day views and what the source says to copy from each.`)
   L.push('4. `data/`: the raw snapshot, for anything the pages do not answer. Search a market\'s post file with grep before you open it whole.', '')
   L.push('## Counts', '')

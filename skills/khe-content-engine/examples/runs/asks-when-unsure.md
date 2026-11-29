@@ -1,4 +1,4 @@
-<!-- Gold for a run the X evidence helped choose. Learn: the brief funds two openings and cannot fund the one the evidence ranks first; the evidence picks between the two that are left, and no count, name or line from it is in the draft. -->
+<!-- Gold for a run the X evidence helped choose. Learn: the brief funds two openings and cannot fund the one of hers with the highest rate; the evidence picks between the two that are left and is credited with nothing a node had already settled, a higher row she has no type for is named and passed over, and no count, name or line from the evidence is in the draft. -->
 
 # Run: the app asks when it is unsure
 
@@ -25,7 +25,7 @@ Claim: an app that asks when it is unsure gets fewer wrong amounts reported than
 
 - Treatment: the single claim, with the two counts and what they do not show ([[repurpose]])
 - Hook: The number ([[hooks]])
-- Evidence: the brief funds The number and The admission, and not The release, since nothing shipped in the last seven days. Numbers + Text only is at 28.0% against Personal story + Text only at 17.1%, with the market's baseline at 17.0%, so The number opens. Text only, and a short post over one line, 21.4% against 15.9% across all markets ([[x-evidence]], snapshot 2026-11-29, EGC Tracker)
+- Evidence: it decided the hook type and nothing else. The brief funds The number and The admission, and not The release, since nothing shipped in the last seven days. Numbers + Text only is at 28.0% on 25 posts against Personal story + Text only at 17.1% on 41, with the market's baseline at 17.0%, so The number opens. Hot take + Text only is higher, 36.4% on 11 posts, and is passed over: [[hooks]] has no type for it. The form and the length were already settled: [[content-types]] makes text only and never uses One line for a result ([[x-evidence]], snapshot 2026-11-29, EGC Tracker)
 - Segment: people who file their own expenses ([[audience]])
 - Type: Short take ([[content-types]])
 - Nodes: [[voice]], [[x]], [[hooks]], [[repurpose]], [[audience]], [[content-types]], [[x-evidence]]

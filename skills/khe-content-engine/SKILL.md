@@ -119,7 +119,7 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 | A client quotation and a missing figure | `examples/runs/one-evening.md` | The quotation word for word from the brief; the figure nobody has is marked `[confirm]` |
 | An idea with nothing for one platform | `examples/runs/bank-account.md` | One draft, and the other platform skipped with its reason |
 | An engine with X evidence | `examples/engine-ai-apps/` | Nine nodes for an invented founder of an app; an `x-evidence` node with its market, its counts, its baseline and its date |
-| A run the X evidence helped choose | `examples/runs/asks-when-unsure.md` | The brief cannot fund the opening the evidence ranks first; the evidence picks between the two it can, and no count, name or line from it is in the draft |
+| A run the X evidence helped choose | `examples/runs/asks-when-unsure.md` | The brief cannot fund the owner's opening with the highest rate; the evidence picks between the two it can, a higher row the owner has no type for is named and passed over, and no count, name or line from it is in the draft |
 
 `teaching/` holds bad/good pairs ([teaching](references/teaching.md)) for diagnosing a fault; the bad halves are never starting points.
 

@@ -52,7 +52,7 @@ Exit 0 is a pass. Exit 1 is a never-intentional line above zero. Exit 2 is `inco
 - Run the payoff test in [hooks](hooks.md) on each draft. Can you quote the line that pays the hook?
 - Was each longer draft written from the brief, or is it the short one with more words?
 - Was a platform padded when it had nothing? It is skipped with a reason instead.
-- For an X draft in an engine with an x-evidence node: did the brief fund every option the evidence chose between, and does the `Evidence:` line name the options, the node and the snapshot date? Was a snapshot more than 90 days old, or a gap under 5 points, left to decide anything?
+- For an X draft in an engine with an x-evidence node: did the brief fund every option the evidence chose between, and does the `Evidence:` line name the options, the node and the snapshot date? Was a snapshot more than 90 days old, a row under 20 posts, or a gap under 5 points, left to decide anything? Does the line credit the evidence only with what it decided?
 
 ## Trace
 

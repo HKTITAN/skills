@@ -52,4 +52,4 @@ Run this on every draft before the gate. The gate cannot do it.
 
 Where the hook has to hold a reader who was about to scroll, and what follows from the published ranking code, is in [x-algorithm](x-algorithm.md), under What this means for a draft. Those rows are inferences and are marked as such.
 
-Which of the owner's types opens the X draft, when the brief funds more than one, is picked with the engine's x-evidence node if it has one: [x-evidence](x-evidence.md), How each job uses it. The evidence ranks the types already in the hooks node. It never adds one. When a label keeps winning in the owner's market and they have no type for it, tell them, and add the type only when they ask, as step 3 above says.
+Which of the owner's types opens the X draft, when the brief funds more than one, is picked with the engine's x-evidence node if it has one: [x-evidence](x-evidence.md), How each job uses it. The evidence ranks the types already in the hooks node. It never adds one. When a label sits above the baseline in the owner's market and they have no type for it, tell them, and add the type only when they ask, as step 3 above says.

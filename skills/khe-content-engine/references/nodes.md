@@ -138,13 +138,13 @@ Two or three sentences: what some posts got in one window, whose analysis it is,
 - Page: references/x-evidence/markets/<id>.md in khe-content-engine, and its public link
 
 ## Patterns
-The market's baseline, then a table in the page's order: the opening and format, the outlier posts, the companies, the outlier rate, and the owner's hook type or form. Then the two length rows.
+The market's baseline, then a table in the page's order, every row of it: the opening and format, the outlier posts, the companies, the posts in the pair, the outlier rate, and the owner's hook type or form. Then the two length rows.
 
 ## How a run uses it
 The order of the choice, and what the evidence may never do.
 
 ## Confirm before relying on this
-What a count of winners cannot show.
+What a count of outlier posts cannot show.
 
 ## Changes
 ```
@@ -155,9 +155,9 @@ Must contain:
 - `Source:`, naming EGC Tracker. The counts are its analysis and are never written as the owner's own.
 - `Market:`, one of the 14 ids or `none`, with the reason in the owner's words. With `none`, the page is the cross-market one and the node says the evidence is weak for this owner.
 - `Page:`, the path in this skill of the page the patterns were copied from, so that every count can be checked there.
-- `## Patterns`, copied from that page in its order: the market's baseline, and for every opening and format that clear the bar there, the outlier posts, the companies and the outlier rate, with the owner's hook type or form beside each, or "none of theirs". The two length rows come from the cross-market page, with its baseline. Labels and counts only. No example line, no post text, no template and no handle goes in the node, because a line that sits in the node sits beside the next draft.
-- `## How a run uses it`: the brief funds, the owner's nodes allow, and only then does a row lead, when its rate is above the baseline and 5 points or more ahead of the next option.
-- `## Confirm before relying on this`: how many posts the rows rest on, that the sample is the source's choice, that views are reach, and whatever the owner's own analytics have not confirmed.
+- `## Patterns`, copied from that page in its order: the market's baseline, and for every opening and format that clear the bar there, the outlier posts, the companies, the posts in the pair and the outlier rate, with the owner's hook type or form beside each, or "none of theirs". The page says how many pairs it lists, and the node has that many rows. The two length rows come from the cross-market page, with its baseline. Labels and counts only. No example line, no post text, no template and no handle goes in the node, because a line that sits in the node sits beside the next draft.
+- `## How a run uses it`: the brief funds, the owner's nodes allow, and only then does a row lead, when it rests on 20 posts or more, its rate is above the baseline and it is 5 points or more ahead of the next option.
+- `## Confirm before relying on this`: how many posts the rows rest on, that the sample is the source's choice and skews large in this snapshot, that views are reach, and whatever the owner's own analytics have not confirmed.
 - Links to the hooks node, the content-types node and the X platform node, each with its reason.
 
 ## The brief

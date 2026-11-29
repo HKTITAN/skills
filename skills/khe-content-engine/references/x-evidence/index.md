@@ -13,8 +13,8 @@ A reference copy of the public [EGC Tracker](https://egctracker.com) dataset, ke
 
 ## Read in this order
 
-1. [patterns](patterns.md): what wins across all markets, by opening, format and length, and the patterns that clear the source's three-company bar.
-2. [markets](markets/): one page for each of the 14 markets, with its benchmarks, plays, templates and example first lines.
+1. [patterns](patterns.md): what the snapshot's posts got across all markets, by opening, format and length, and the patterns that clear the source's three-company bar.
+2. [markets](markets/): one page for each of the 14 markets, with its benchmarks, every opening and format pair that clears the bar there, plays, templates and example first lines.
 3. [teams](teams.md): the 50 teams with the most 30-day views and what the source says to copy from each.
 4. `data/`: the raw snapshot, for anything the pages do not answer. Search a market's post file with grep before you open it whole.
 
@@ -81,6 +81,7 @@ Columns: posts carry `authorHandle`, `authorName`, `authorRole`, `authorFollower
 - The winning-post lists hold each window's biggest posts and biggest outliers, not every post (1 for 24 hours, 409 for 7 days, 762 for 30 days). The source leaves out posts that look promoted.
 - The per-team post lists are what the API returned for the 30-day window: 20,517 posts across 375 of 408 teams, against 70,562 posts the teams' own posts30d counters add up to. The lists are not complete: for 347 teams the list is shorter than the team's posts30d, for 28 it is equal, for 0 it is longer; 25 teams report no posts and 8 report posts but returned none.
 - There is no single cap on a team list. The longest list is 139 posts (3 teams) and the ten longest hold 135 to 139, while the busiest team, Underdog, reports 1,880 posts and returned 113. The API documents no cap and the data does not show the rule it used, so read a team list as the posts the API chose to return, never as a count of how much a team posts.
+- For the 347 teams whose list is shorter than their reported count, the posts returned are 28.8% of the posts those teams report (20,203 of 70,129) and carry 70.0% of the views they report (750,388,653 of 1,072,516,842), so the returned posts skew large. That is an observation about this pull, not a rule the source states: a share counted over these lists is probably higher than it would be over every post.
 - Post text in the lists is cut at 280 characters, so a long post ends mid-sentence. 6 lone surrogate characters (the broken half of an emoji, left where the cut fell) were replaced with the Unicode replacement character; that is the only change made to any text.
 - Rosters come from each company's official X affiliates and public bios, so a person can be missing. people.csv (the people the API listed with 30-day numbers) and roster.csv (each team's roster) hold different sets of people and were not reconciled.
 - The multiple (timesTheirUsual) is a post's views divided by the author's own typical post, as the source computes it; 1,474 posts in the analysis have none and are left out of every count that uses it. The opening label is the source's reading of a post's first words; 7,184 of the 19,070 posts counted in patterns.md have no label.

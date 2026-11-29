@@ -8,6 +8,10 @@ What changed in kheSkills, newest first. One entry per day that something a user
 
 - Rony Kati's [draw-icons](https://github.com/ronykax/skills/tree/main/skills/draw-icons) is linked in `skills/draw-icons` beside the other authors' skills and served as the `rony-kati` plugin. `khe-auto` (in `kheskills` 1.3.4) routes a custom icon set to it, and `khe-svg` hands it a custom icon set and every new or changed icon in a project with an `icons.yaml`.
 
+### Changed
+
+- `khe-content-engine` (in `kheskills` 1.4.0; the skill is 1.1.0) picks an X draft's hook type, form and length with evidence: a snapshot of what posts by tech founders and employees got on X in 14 markets. The data is from [EGC Tracker](https://egctracker.com), pulled 2026-11-29 and kept in the skill's `references/x-evidence/` with the raw pull, so nobody who uses the skill calls its API or needs a key. `setup` can add an `x-evidence` node for an owner who posts on X, `run` says what the evidence decided on the draft's `Evidence:` line with the snapshot date, and no count, name or line from the evidence goes into a draft. A row decides only when its outlier rate is above its market's baseline and 5 points ahead, and a snapshot more than 90 days old decides nothing. The gate adds `evidence-copied:` (seven words in a row from the opening of a post in the evidence), `evidence-no-date:` and the candidate `stale-evidence:`, with a second gold engine, a fifth gold run and a sixteenth teaching pair. The skill's reading of the published X ranking code also moves from commit `660cd74` to `52d4598`: six statements are added (S30 to S35), S6, S13 and S28 are amended, and no weight changed.
+
 ## 2026-11-21
 
 ### Added

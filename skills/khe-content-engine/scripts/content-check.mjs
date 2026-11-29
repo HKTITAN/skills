@@ -11,7 +11,8 @@
 //               section per platform with the draft in a fenced block.
 //
 // The banned words and phrases are read from ../references/tells.md, so the
-// list lives in one place.
+// list lives in one place. The openings of the posts in the X evidence are read
+// from ../references/x-evidence/data/, so a draft can be checked against them.
 //
 //   node scripts/content-check.mjs <files or folders...> [--gate] [--report out.json] [--strict] [--self-test] [--help]
 //
@@ -35,6 +36,12 @@ const SENTENCE_MIN = 4 // words before a sentence counts toward that share
 const QUOTE_MIN = 3 // words in quotation marks before they are treated as a quotation
 const STALE_DAYS = 180 // age of a "Facts checked:" date before it is reported
 const BRIEF_WORDS_MIN = 40
+const STALE_EVIDENCE_DAYS = 90 // age of an x-evidence node's "Snapshot:" date before it is reported
+// Words in a row shared with the opening of a post in the X evidence before a draft is called copied.
+// Measured on the 2026-11-29 snapshot: at 6, stock phrases ("this is one of the most") matched between
+// posts by different people; at 7, every match between different people was the same news told twice.
+const COPY_RUN = 7
+const COPY_OPENING = 14 // how many words of a post count as its opening
 const MARK = '[confirm]'
 const DASH = String.fromCharCode(0x2014)
 
@@ -52,6 +59,7 @@ export const LINES = {
   'platform-no-limit': ['never', 'A platform node with no "Limit: <number> characters|words" line'],
   'platform-no-dated-facts': ['never', 'A platform node with no "Facts checked: YYYY-MM-DD" line'],
   placeholder: ['never', 'Template text left in a node: a bracketed blank, TODO, TBD or filler text'],
+  'evidence-no-date': ['never', 'An x-evidence node with no "Snapshot: YYYY-MM-DD" line, or a draft that names that node with no dated "Evidence:" line'],
   // a run
   'no-engine': ['never', 'The run has no "Engine:" line'],
   'no-brief': ['never', 'The run has no "## Brief" section, so no number or quotation can be traced'],
@@ -68,6 +76,7 @@ export const LINES = {
   'never-say': ['never', "A phrase from the voice node's Never say list in a draft"],
   'unmarked-number': ['never', `A number in a draft that is not in the brief and is not followed by ${MARK}`],
   'unmarked-quote': ['never', `Words in quotation marks that are not in the brief and are not followed by ${MARK}`],
+  'evidence-copied': ['never', `${COPY_RUN} words in a row in a draft that open a post in references/x-evidence`],
   'no-unverified': ['never', 'The last line is not "Not verified: <what nobody checked>"'],
   // candidates
   'index-misses-node': ['candidate', 'A node the index does not link'],
@@ -75,6 +84,7 @@ export const LINES = {
   'trait-no-sample': ['candidate', 'A trait in the voice node that points at no sample'],
   'thin-samples': ['candidate', `Fewer than ${SAMPLE_WORDS_MIN} words of samples in the voice node`],
   'stale-facts': ['candidate', `A "Facts checked:" date more than ${STALE_DAYS} days old`],
+  'stale-evidence': ['candidate', `An x-evidence node whose "Snapshot:" date is more than ${STALE_EVIDENCE_DAYS} days old`],
   'confirm-open': ['candidate', `A ${MARK} mark still in a draft; a person settles it before posting`],
   'skipped-platform': ['candidate', 'A platform the run asked for and skipped, with its reason'],
   'hook-not-in-node': ['candidate', 'A "Hook:" line that names no hook type in the hooks node'],
@@ -127,7 +137,8 @@ Not checked (a script cannot):
   whether a draft sounds like the samples, whether the hook is paid off by the body,
   whether two drafts differ in angle or only in wording, whether a number in the brief is true,
   whether a platform fact is still current, how a platform weights links, emoji or scripts when it counts,
-  numbers written as words, and whether anything was posted. It never posts.
+  numbers written as words, whether a first line was reworded from someone else's post,
+  and whether anything was posted. It never posts.
 
 passing is necessary, not sufficient`
 
@@ -215,6 +226,65 @@ function readTells(notChecked) {
   return block[1].split('\n').map((l) => l.trim().toLowerCase()).filter(Boolean)
 }
 
+// The X evidence. Each post's opening, as runs of COPY_RUN words, from the examples in hooks.json, the
+// winning lists and the example lines on the generated pages: the posts a job is most likely to have
+// read. Read once. null when the skill was installed without the folder.
+const tokens = (s) => s.toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean)
+
+function csvRows(text) {
+  const rows = []
+  let row = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++ } else if (c === '"') quoted = false
+      else cell += c
+    } else if (c === '"') quoted = true
+    else if (c === ',') { row.push(cell); cell = '' } else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = '' } else cell += c
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row) }
+  return rows
+}
+
+let evidenceCache
+export function readEvidence() {
+  if (evidenceCache !== undefined) return evidenceCache
+  const pages = join(SKILL_DIR, 'references', 'x-evidence')
+  const dir = join(pages, 'data')
+  const posts = new Map() // url -> text
+  for (const f of isDir(pages) ? walk(pages, (d) => d === 'data').filter((f) => extname(f).toLowerCase() === '.md') : []) {
+    for (const m of read(f).matchAll(/^\s*[-*]\s+"(.+)"\s+\(.*\)\s+<(https:\/\/x\.com\/[^>\s]+)>\s*$/gm)) posts.set(m[2], m[1])
+  }
+  const hooks = join(dir, 'hooks.json')
+  if (existsSync(hooks)) {
+    const visit = (o) => {
+      if (Array.isArray(o)) o.forEach(visit)
+      else if (o && typeof o === 'object') {
+        if (typeof o.text === 'string' && typeof o.url === 'string' && !posts.has(o.url)) posts.set(o.url, o.text)
+        Object.values(o).forEach(visit)
+      }
+    }
+    try { visit(JSON.parse(read(hooks))) } catch { /* unreadable: the winning lists may still be there */ }
+  }
+  for (const f of isDir(dir) ? readdirSync(dir).filter((f) => /^winning-posts-.*\.csv$/.test(f)) : []) {
+    const rows = csvRows(read(join(dir, f)).replace(/^\uFEFF/, ''))
+    const [url, text] = [rows[0]?.indexOf('url'), rows[0]?.indexOf('text')]
+    if (url >= 0 && text >= 0) for (const r of rows.slice(1)) if (r[url] && r[text] && !posts.has(r[url])) posts.set(r[url], r[text])
+  }
+  const runs = new Map() // COPY_RUN words -> the post they open
+  for (const [url, text] of posts) {
+    const w = tokens(text).slice(0, COPY_OPENING)
+    for (let i = 0; i + COPY_RUN <= w.length; i++) {
+      const key = w.slice(i, i + COPY_RUN).join(' ')
+      if (!runs.has(key)) runs.set(key, url)
+    }
+  }
+  evidenceCache = posts.size ? { posts: posts.size, runs } : null
+  return evidenceCache
+}
+
 const phraseRe = (phrase) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(phrase).replace(/ /g, '\\s+').replace(/'/g, "['\u2019]")}(?![\\p{L}\\p{N}])`, 'iu')
 
 // ---------------------------------------------------------------- an engine
@@ -265,6 +335,8 @@ function platformSpec(node) {
   }
 }
 
+const snapshotDate = (node) => node.text.match(/^\s*(?:[-*]\s*)?Snapshot:\s*(\d{4}-\d{2}-\d{2})\b/im)?.[1] || null
+
 const PLACEHOLDERS = [/\[(?:your|my|the|a|an|insert|add|fill)\b[^\]\n]*\]/i, /\[[A-Z][A-Z0-9 /'&-]{4,}\]/, /\bTODO\b/, /\bTBD\b/, /lorem ipsum/i]
 
 function checkNode(node, add) {
@@ -309,6 +381,15 @@ function checkNode(node, add) {
     else {
       const age = Math.floor((Date.now() - Date.parse(spec.facts)) / 86400000)
       if (age > STALE_DAYS) add('stale-facts', file, 1, `facts were checked on ${spec.facts}, ${age} days ago`)
+    }
+  }
+
+  if (node.type === 'x-evidence') {
+    const snapshot = snapshotDate(node)
+    if (!snapshot) add('evidence-no-date', file, 1, 'no "Snapshot: YYYY-MM-DD" line, so nobody knows which snapshot its patterns were copied from')
+    else {
+      const age = Math.floor((Date.now() - Date.parse(snapshot)) / 86400000)
+      if (age > STALE_EVIDENCE_DAYS) add('stale-evidence', file, 1, `the snapshot is from ${snapshot}, ${age} days ago; past ${STALE_EVIDENCE_DAYS} a run picks without it`)
     }
   }
 
@@ -382,7 +463,7 @@ function parseDraft(sec) {
       continue
     }
     if (fenced) { draft.body.push(l); continue }
-    const f = !draft.body && l.text.match(/^\s*(?:[-*]\s*)?(Treatment|Hook|Segment|Type|Nodes):\s*(.*)$/i)
+    const f = !draft.body && l.text.match(/^\s*(?:[-*]\s*)?(Treatment|Hook|Segment|Type|Evidence|Nodes):\s*(.*)$/i)
     if (f) draft.fields[f[1].toLowerCase()] = { value: f[2].trim(), lineNumber: l.lineNumber }
   }
   return draft
@@ -436,6 +517,9 @@ function checkRun(file, add, notChecked, tells) {
   const voice = engine?.nodes.find((n) => n.type === 'voice')
   const hooks = engine?.nodes.find((n) => n.type === 'hooks')
   const neverSay = voice ? neverSayList(voice) : []
+  const evidenceNode = engine?.nodes.find((n) => n.type === 'x-evidence')
+  const evidence = readEvidence()
+  if (evidenceNode && !evidence) notChecked.push(`${show(file)}: the engine has an x-evidence node and references/x-evidence/data/ was not found, so no draft was checked against the posts in it`)
   const hookTypes = hooks ? headings(hooks.text, 2).map((h) => norm(h.title)) : []
 
   for (const d of drafts) {
@@ -452,6 +536,7 @@ function checkRun(file, add, notChecked, tells) {
         for (const n of named) if (!engine.byName.has(n)) add('unknown-node', file, d.fields.nodes.lineNumber, `${who} names "${n}", which the engine does not have`)
         if (voice && !named.includes(voice.name)) add('draft-no-nodes', file, d.fields.nodes.lineNumber, `${who} does not name the voice node`)
         if (node && !named.includes(node.name)) add('draft-no-nodes', file, d.fields.nodes.lineNumber, `${who} does not name its own platform node`)
+        if (evidenceNode && named.includes(evidenceNode.name) && !/\b\d{4}-\d{2}-\d{2}\b/.test(d.fields.evidence?.value || '')) add('evidence-no-date', file, (d.fields.evidence || d.fields.nodes).lineNumber, `${who} names the x-evidence node and has no "Evidence:" line with the snapshot date`)
       }
     }
 
@@ -494,6 +579,15 @@ function checkRun(file, add, notChecked, tells) {
     for (const e of neverSay) {
       const m = bodyText.match(phraseRe(e.phrase))
       if (m) add('never-say', file, lineAt(m.index), `"${e.phrase}" in ${who}; the voice node says this person never says it`)
+    }
+
+    // The openings of the posts in the X evidence. A run can cross a line break.
+    if (evidence) {
+      const ws = d.body.filter((l) => l.text.trim() !== '---').flatMap((l) => tokens(l.text).map((w) => ({ w, lineNumber: l.lineNumber })))
+      for (let i = 0; i + COPY_RUN <= ws.length; i++) {
+        const key = ws.slice(i, i + COPY_RUN).map((x) => x.w).join(' ')
+        if (evidence.runs.has(key)) { add('evidence-copied', file, ws[i].lineNumber, `"${key}" in ${who} opens a post in the X evidence (${evidence.runs.get(key)}); the evidence picks the type of opening, never the words`); break }
+      }
     }
 
     // Numbers and quotations, line by line.
@@ -675,6 +769,30 @@ function selfTest() {
       const ncNode = []
       checkTarget({ kind: 'node', path: join(engine, 'voice.md') }, ncNode, tells)
       say(ncNode.length === 1, 'a node checked alone is inconclusive, never a pass')
+
+      // The X evidence: its lines, on copies of the gold engine that has an x-evidence node.
+      const evidence = readEvidence()
+      say(!!evidence && evidence.posts >= 100, `references/x-evidence/ gives the gate posts to check a draft against (${evidence ? evidence.posts : 0})`)
+      const evGold = gold.find((g) => g.kind === 'engine' && loadEngine(g.path).nodes.some((n) => n.type === 'x-evidence'))
+      say(!!evGold, 'examples/ holds a gold engine with an x-evidence node')
+      if (evGold) {
+        const copyEv = (name) => { const to = join(tmp, name, 'engine'); mkdirSync(join(tmp, name), { recursive: true }); cpSync(evGold.path, to, { recursive: true }); return to }
+        const nodeOf = (dir, type) => loadEngine(dir).nodes.find((n) => n.type === type)
+        d = copyEv('ev-nodate'); edit(nodeOf(d, 'x-evidence').path, (s) => s.replace(/^.*Snapshot:.*$/m, ''))
+        say(raises(d, 'evidence-no-date'), 'an x-evidence node with no Snapshot line raises evidence-no-date:')
+        d = copyEv('ev-stale'); edit(nodeOf(d, 'x-evidence').path, (s) => s.replace(/Snapshot:\s*\d{4}-\d{2}-\d{2}/, 'Snapshot: 2020-01-01'))
+        say(checkTarget({ kind: 'engine', path: d }, [], tells).some((f) => f.line === 'stale-evidence') && !raises(d, 'evidence-no-date'), `an x-evidence node with a Snapshot date over ${STALE_EVIDENCE_DAYS} days old reports stale-evidence:`)
+
+        const evEngine = copyEv('ev-runs')
+        const [evName, evVoice, evPlatform] = ['x-evidence', 'voice', 'platform'].map((type) => nodeOf(evEngine, type).name)
+        const evDraft = (evidenceLine, body) => `## Draft: ${evPlatform}\n\n- Treatment: the single claim\n${evidenceLine}- Nodes: [[${evVoice}]], [[${evPlatform}]], [[${evName}]]\n\n\`\`\`text\n${body}\n\`\`\`\n`
+        const evRun = (drafts) => { const p = join(tmp, 'ev-runs', `t${Math.random().toString(36).slice(2)}.md`); writeFileSync(p, base({ platforms: evPlatform, drafts })); return lines(checkTarget({ kind: 'run', path: p }, [], tells)) }
+        const dated = '- Evidence: the number over the admission, snapshot 2026-11-29\n'
+        say(evRun(evDraft('', 'One line moved on the form and the season went better.')).includes('evidence-no-date'), 'a draft that names the x-evidence node with no dated Evidence line raises evidence-no-date:')
+        say(evRun(evDraft(dated, 'One line moved on the form and the season went better.')).length === 0, 'the same draft with a dated Evidence line raises nothing')
+        const copied = evidence ? [...evidence.runs.keys()].find((k) => !/\d/.test(k)) : null
+        say(!!copied && evRun(evDraft(dated, `${copied}, and the season went better.`)).includes('evidence-copied'), `a draft that opens with ${COPY_RUN} words from a post in the X evidence raises evidence-copied:`)
+      }
     } finally {
       rmSync(tmp, { recursive: true, force: true })
     }
@@ -694,6 +812,15 @@ function selfTest() {
     const bare = claims.filter((l) => !/`[\w.-]+(?:\/[\w.-]*)+`|`[\w.-]+\.(?:rs|md|py|json)`/.test(l))
     say(claims.length >= 10 && bare.length === 0, `every claim line in references/x-algorithm.md carries a file path (${claims.length} lines${bare.length ? `; without one: ${bare.map((l) => l.match(/S\d+/)[0]).join(', ')}` : ''})`)
     say(/Commit read: `[0-9a-f]{40}`/.test(read(xPath)), 'references/x-algorithm.md names the commit it was read at')
+  }
+
+  // The X evidence reference: the date it gives is the date of the snapshot that ships.
+  const ePath = join(SKILL_DIR, 'references', 'x-evidence.md')
+  const sPath = join(SKILL_DIR, 'references', 'x-evidence', 'snapshot.json')
+  if (existsSync(ePath) && existsSync(sPath)) {
+    let pulledOn = null
+    try { pulledOn = JSON.parse(read(sPath)).pulledOn } catch { /* reported below */ }
+    say(!!pulledOn && read(ePath).includes(`Snapshot pulled: ${pulledOn}`), `references/x-evidence.md gives the pull date in references/x-evidence/snapshot.json (${pulledOn})`)
   }
 
   console.log(failed ? `\nself-test failed: ${failed}` : '\nself-test passed')

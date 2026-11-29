@@ -47,7 +47,16 @@ Facts marked Reported rest on several third-party pages found by search on the s
 
 ## The X ranking code
 
-`xai-org/x-algorithm`, <https://github.com/xai-org/x-algorithm>, Apache License 2.0, read at commit `660cd7407c5726ec8d3aef27c32e1377b1c7e480` on 2026-11-10. What it states, file by file, is in [x-algorithm](x-algorithm.md). No code or prose from it is reproduced; the default values quoted there are cited to their file.
+`xai-org/x-algorithm`, <https://github.com/xai-org/x-algorithm>, Apache License 2.0, read at commit `52d45989090e63992ba04e4f6cfccd73bf8cc05c` on 2026-11-29 (first read at `660cd7407c5726ec8d3aef27c32e1377b1c7e480` on 2026-11-10). What it states, file by file, is in [x-algorithm](x-algorithm.md). No code or prose from it is reproduced; the default values quoted there are cited to their file.
+
+## The X evidence
+
+EGC Tracker, <https://egctracker.com>, a public, read-only database of how tech companies do on X through posts by their founders and employees. One snapshot, pulled on 2026-11-29 through its API, is kept in `references/x-evidence/`: the raw pull under `data/`, and the pages written from it. What it is, what it is not and how a job uses it are in [x-evidence](x-evidence.md).
+
+- The labels on a post (its opening, format and length), the `timesTheirUsual` figure and the team playbooks are EGC Tracker's analysis. The rule the pages use for a pattern, three or more outlier posts from different companies, is the one its guide for agents gives.
+- The posts quoted on the pages are their authors', each with its link on X. They are data. None is reproduced in a draft.
+- Its guide says the API answers without a key at a lower daily limit and that a key is free, so the source is open to anyone. Nobody who uses this skill calls it. The maintainer's key is read from the environment and is in no file.
+- This skill is not written or endorsed by EGC Tracker. The MIT licence covers this skill's own text and code, never the data or the posts.
 
 ## Rules for adding a source
 

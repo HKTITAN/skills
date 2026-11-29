@@ -18,6 +18,7 @@ content-engine/
   repurpose.md        the treatment for each platform, and what two drafts may never share
   content-types.md    the forms this owner writes
   cadence.md          what they can keep up, and who posts
+  x-evidence.md       optional, for an owner on X: what posts in their market got, with its date
   platforms/
     x.md              one node per platform the owner posts on now
     linkedin.md
@@ -29,7 +30,7 @@ Default location: `content-engine/` at the root of the owner's project. Ask befo
 
 ## Rules for every node
 
-- **Frontmatter first**, with `node:` and the type: `index`, `voice`, `audience`, `hooks`, `repurpose`, `content-types`, `cadence` or `platform`. Add `owner:` and `updated:`. A file without `node:` raises `untyped-node:`.
+- **Frontmatter first**, with `node:` and the type: `index`, `voice`, `audience`, `hooks`, `repurpose`, `content-types`, `cadence`, `platform` or `x-evidence`. Add `owner:` and `updated:`. A file without `node:` raises `untyped-node:`.
 - **One page.** A node that needs scrolling is two nodes. The run reads several nodes for every draft, and a long node gets skimmed.
 - **Links carry a reason.** A link is written as two square brackets on each side of the node's file name, for example `[[voice]]`. Beside every link say why the reader goes there. A bare link list gives a run nothing to decide with.
 - **Every node is linked from another node.** A node nothing points at is never read (`orphan-node:`). The index links all of them.
@@ -112,9 +113,52 @@ Must contain:
 - `Facts checked: YYYY-MM-DD`, then each platform fact with its source. Missing raises `platform-no-dated-facts:`. A date more than 180 days old is a candidate line (`stale-facts:`).
 - `## Confirm before relying on this`: everything about reach, ranking and timing that nobody has verified.
 - `## Form`: what a post there looks like for this owner.
-- Links to voice, repurpose, hooks, content-types and audience, each with its reason.
+- Links to voice, repurpose, hooks, content-types and audience, each with its reason. The X node also links the x-evidence node when the engine has one.
 
-The facts come from [platforms](platforms.md), and for X from [x-algorithm](x-algorithm.md).
+The facts come from [platforms](platforms.md), and for X from [x-algorithm](x-algorithm.md). What posts got on X is never one of this node's facts. It goes in the x-evidence node, below.
+
+## x-evidence
+
+Optional, and only for an owner who posts on X. It holds what posts by people at tech companies got on X in the owner's market, copied from this skill's snapshot with its date. A run reads it to choose between hook types, forms and lengths that the brief and the other nodes already allow. The rules are in [x-evidence](x-evidence.md).
+
+```markdown
+---
+node: x-evidence
+owner: <name>
+updated: <date>
+---
+
+# X evidence
+
+Two or three sentences: what some posts got in one window, whose analysis it is, and that it is no fact about the owner or about how X ranks a post. Link the hooks node, the content-types node and the X platform node here, each with its reason.
+
+- Snapshot: <the snapshot date on the skill's index page, as YYYY-MM-DD>
+- Source: EGC Tracker, https://egctracker.com, from the snapshot kept in khe-content-engine
+- Market: <one of the 14 market ids, or none>, because <the owner's own account of what the company does>
+- Page: references/x-evidence/markets/<id>.md in khe-content-engine, and its public link
+
+## Patterns
+The market's baseline, then a table in the page's order: the opening and format, the outlier posts, the companies, the outlier rate, and the owner's hook type or form. Then the two length rows.
+
+## How a run uses it
+The order of the choice, and what the evidence may never do.
+
+## Confirm before relying on this
+What a count of winners cannot show.
+
+## Changes
+```
+
+Must contain:
+
+- `Snapshot: YYYY-MM-DD`, the date of the snapshot the patterns were copied from. Missing raises `evidence-no-date:`. A date more than 90 days old is a candidate line (`stale-evidence:`), and a run then picks without the node.
+- `Source:`, naming EGC Tracker. The counts are its analysis and are never written as the owner's own.
+- `Market:`, one of the 14 ids or `none`, with the reason in the owner's words. With `none`, the page is the cross-market one and the node says the evidence is weak for this owner.
+- `Page:`, the path in this skill of the page the patterns were copied from, so that every count can be checked there.
+- `## Patterns`, copied from that page in its order: the market's baseline, and for every opening and format that clear the bar there, the outlier posts, the companies and the outlier rate, with the owner's hook type or form beside each, or "none of theirs". The two length rows come from the cross-market page, with its baseline. Labels and counts only. No example line, no post text, no template and no handle goes in the node, because a line that sits in the node sits beside the next draft.
+- `## How a run uses it`: the brief funds, the owner's nodes allow, and only then does a row lead, when its rate is above the baseline and 5 points or more ahead of the next option.
+- `## Confirm before relying on this`: how many posts the rows rest on, that the sample is the source's choice, that views are reach, and whatever the owner's own analytics have not confirmed.
+- Links to the hooks node, the content-types node and the X platform node, each with its reason.
 
 ## The brief
 
@@ -150,6 +194,7 @@ Skipped: <platform id (reason)>          only when a platform asked for gets no 
 - Hook: <a hook type from the hooks node>
 - Segment: <a segment from the audience node>
 - Type: <a form from the content-types node>
+- Evidence: <what the X evidence decided, and between which options>, with a link to the x-evidence node and the snapshot date          only on an X draft, when the engine has that node
 - Nodes: links to every node this draft used; the voice node and its own platform node are always among them
 
 ```text
@@ -161,5 +206,6 @@ Not verified: <what nobody checked>
 
 - The draft sits in a fenced block so that it can be copied whole and measured.
 - A thread or a set of slides separates its parts with a line that holds only `---`.
+- An X draft that names the x-evidence node on its `Nodes:` line carries an `Evidence:` line with the snapshot date as `YYYY-MM-DD` (`evidence-no-date:`). When the evidence had nothing to choose between, the line reads `Evidence: not used`, with the reason, and the node stays off the `Nodes:` line.
 - `Not verified:` is the last line of the file.
 - The gold runs in `examples/runs/` are the model. Start from the closest one.

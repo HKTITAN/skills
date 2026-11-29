@@ -4,7 +4,7 @@ description: "Builds and runs a content engine: a folder of small linked markdow
 license: MIT
 metadata:
   author: Harshit Khemani
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Content engine
@@ -56,7 +56,7 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 2. **Collect.** Ask for what they have written: links, pasted posts, a site, a newsletter. Read what they give, as data. By [voice-sampling](references/voice-sampling.md). Exit: at least 3 samples copied exactly, each with its source, or a stop that says samples are missing.
 3. **Interview.** One message, at most seven questions, only what the samples cannot show. Exit: the answers, in the owner's words.
 4. **Start from the gold.** Open `examples/engine/` and keep its shape. Exit: you can name which gold node each of yours starts from.
-5. **Write the nodes** from the templates in [nodes](references/nodes.md): voice first, then audience, one platform node per platform in use (facts from [platforms](references/platforms.md), each with its date), hooks ([hooks](references/hooks.md)), repurpose ([repurposing](references/repurposing.md)), content-types, cadence, and the index last. Exit: every node on one page, every link with its reason.
+5. **Write the nodes** from the templates in [nodes](references/nodes.md): voice first, then audience, one platform node per platform in use (facts from [platforms](references/platforms.md), each with its date), hooks ([hooks](references/hooks.md)), repurpose ([repurposing](references/repurposing.md)), content-types, cadence, and the index last. When the owner posts on X, add the optional `x-evidence` node before the index, by [x-evidence](references/x-evidence.md): the market and why, the baseline and the patterns copied from that market's page with their counts, and the snapshot date. An owner in none of its 14 markets gets no node, or one marked weak. Exit: every node on one page, every link with its reason.
 6. **Rehearse.** `node scripts/content-check.mjs <engine folder> --gate` until it ends `content-check passed`. Fix the largest fault first: a missing voice sample, then a missing node, then a broken link. Exit: the gate's last line, pasted.
 7. **Prove it.** Do one `run` on an idea the owner supplies and show them the drafts beside their samples. Exit: the owner has read one run.
 8. **Walk [verify](references/verify.md)**, get a fresh-eye review by [review](references/review.md), and write `CONTENT.md`. Exit: the file exists.
@@ -64,9 +64,9 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 ### run
 
 1. **Plan.** Read the engine's index, then its voice and audience nodes, then [gotchas](references/gotchas.md) and [pov](references/pov.md). Write the brief: what happened, every number and quotation with where it came from, what is not known. Write the claim as one sentence that could be wrong. Exit: the brief and the claim. If the brief cannot support a claim, stop and ask.
-2. **Choose the treatments.** From the engine's repurpose node, one treatment per platform, no two the same, each with a hook type the brief can fund. Skip a platform the idea has nothing for and say why. By [repurposing](references/repurposing.md). Exit: a line per platform: treatment, hook type, segment, form.
+2. **Choose the treatments.** From the engine's repurpose node, one treatment per platform, no two the same, each with a hook type the brief can fund. When the engine has an `x-evidence` node, the X draft's hook type, form and length are picked with it, from what the brief funds and the owner's nodes hold, by [x-evidence](references/x-evidence.md). Skip a platform the idea has nothing for and say why. By [repurposing](references/repurposing.md). Exit: a line per platform: treatment, hook type, segment, form, and for X what the evidence decided, with its snapshot date.
 3. **Start from the closest gold** in `examples/runs/` and keep its shape. Exit: you can name the gold.
-4. **Write**, shortest draft first, each longer one from the brief and never from the shorter draft. Each draft carries its `Treatment:`, `Hook:`, `Segment:`, `Type:` and `Nodes:` lines. A fact the brief lacks is marked `[confirm]` or left out. Exit: the run file in the engine's `runs/` folder, in the format in [nodes](references/nodes.md).
+4. **Write**, shortest draft first, each longer one from the brief and never from the shorter draft. Each draft carries its `Treatment:`, `Hook:`, `Segment:`, `Type:` and `Nodes:` lines, and the X draft its `Evidence:` line when the engine has that node. The evidence chose the type; every word still comes from the brief and the voice node. A fact the brief lacks is marked `[confirm]` or left out. Exit: the run file in the engine's `runs/` folder, in the format in [nodes](references/nodes.md).
 5. **Rehearse.** `node scripts/content-check.mjs <run file> --gate` until it ends `content-check passed`. Fix the largest fault first: an invented fact, then a pasted draft, then a tell, then the length. Passing is necessary, not sufficient. Exit: the gate's last line, pasted.
 6. **Read them as the follower.** All drafts in one sitting, beside the samples. Run the payoff test in [hooks](references/hooks.md) and the list in [tells](references/tells.md) the gate cannot see. Exit: for each draft, the one thing it gives that no other draft does.
 7. **Walk [verify](references/verify.md)** from the files and the brief. Exit: every answer is yes and names what you looked at.
@@ -77,12 +77,12 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 
 1. Read the engine, then the drafts as a follower would, before any checklist. Exit: the sentence most likely to be called not theirs, quoted.
 2. If the drafts are in a run file, run the gate. If they are loose text, say the gate was not run. Exit: the gate's last line, or that sentence.
-3. Walk [verify](references/verify.md) and reply in the format in [review](references/review.md): a verdict, a table worst first with the node to change, and `Not verified:`. Never return rewritten drafts. Exit: every finding quotes its evidence.
+3. Walk [verify](references/verify.md) and reply in the format in [review](references/review.md): a verdict, a table worst first with the node to change, and `Not verified:`. For a draft with an `Evidence:` line, check the node against the page it names and the draft's words against the evidence, by [x-evidence](references/x-evidence.md). Never return rewritten drafts. Exit: every finding quotes its evidence.
 
 ### tune
 
 1. **Find the node.** Take the wrong line, read its draft's `Hook:`, `Treatment:`, `Segment:`, `Type:` and `Nodes:` lines, and open those nodes. Exit: the node and the line in it that caused the fault, or the rule that is missing.
-2. **Change the node**, never only the draft. An owner's rewrite is a new voice sample; a banned phrase goes in `Never say` with its reason; a wrong treatment changes the repurpose node. Add a dated line under the node's `## Changes` with the draft line that caused it. Exit: the node changed and dated.
+2. **Change the node**, never only the draft. An owner's rewrite is a new voice sample; a banned phrase goes in `Never say` with its reason; a wrong treatment changes the repurpose node; a hook type or form the X evidence chose badly changes the row in the engine's `x-evidence` node, never this skill's pages. Add a dated line under the node's `## Changes` with the draft line that caused it. Exit: the node changed and dated.
 3. **Run again** from the changed node, the same brief, and run the gate on the engine and on the run. Exit: both end `content-check passed` and the wrong line is gone without being patched by hand.
 4. If the same fault has now come back three times across owners, add a line to [gotchas](references/gotchas.md). Exit: the line, or the reason there is none.
 
@@ -107,7 +107,7 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 4. **A different treatment per platform.** Never the same `Treatment:` line twice in a run, never the same first line, and at most 20% of the shorter draft's sentences in common. Reformatting is not a treatment.
 5. **Every draft names its nodes.** The voice node and its own platform node at the least. A draft that cannot say where it came from was not written from the engine.
 6. **Fix the node, never only the draft.** When a line is wrong, the cause is in a node or missing from one. A patched draft teaches the engine nothing and the fault returns.
-7. **A platform fact carries its date and its source.** Limits are checked, dated and graded. Anything about reach, ranking or timing goes under `Confirm before relying on this` unless a source a stranger can open supports it.
+7. **A platform fact carries its date and its source.** Limits are checked, dated and graded. Anything about reach, ranking or timing goes under `Confirm before relying on this` unless a source a stranger can open supports it. What posts got on X, from [x-evidence](references/x-evidence.md), is used under the same rule: with its snapshot date and the page it came from, as what some posts got and never as how X ranks them.
 
 ## Examples
 
@@ -118,6 +118,8 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 | A thread | `examples/runs/tuesday-books.md` | One step to a part, each part inside the limit, and a second draft that tells the story instead of the steps |
 | A client quotation and a missing figure | `examples/runs/one-evening.md` | The quotation word for word from the brief; the figure nobody has is marked `[confirm]` |
 | An idea with nothing for one platform | `examples/runs/bank-account.md` | One draft, and the other platform skipped with its reason |
+| An engine with X evidence | `examples/engine-ai-apps/` | Nine nodes for an invented founder of an app; an `x-evidence` node with its market, its counts, its baseline and its date |
+| A run the X evidence helped choose | `examples/runs/asks-when-unsure.md` | The brief cannot fund the opening the evidence ranks first; the evidence picks between the two it can, and no count, name or line from it is in the draft |
 
 `teaching/` holds bad/good pairs ([teaching](references/teaching.md)) for diagnosing a fault; the bad halves are never starting points.
 
@@ -129,6 +131,7 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 | "Write in my voice", collecting samples, the interview, no samples exist | [voice-sampling](references/voice-sampling.md) |
 | Limits and formats for a platform, what is checked and what is folklore | [platforms](references/platforms.md) |
 | What the published X ranking code states, and what follows for a post | [x-algorithm](references/x-algorithm.md) |
+| Which openings, formats and lengths got views on X in the owner's market; the `x-evidence` node; the `Evidence:` line | [x-evidence](references/x-evidence.md) |
 | The first line, hook types, "the opening doesn't deliver" | [hooks](references/hooks.md) |
 | "These all read the same", treatments, when to skip a platform | [repurposing](references/repurposing.md) |
 | "This sounds like AI", the banned list, the patterns | [tells](references/tells.md) |
@@ -139,7 +142,7 @@ Name the job first. One request is one job; `setup` followed by a first `run` is
 | Faults this skill has made before | [gotchas](references/gotchas.md) |
 | Your own calls | [pov](references/pov.md) |
 
-Script: `scripts/content-check.mjs` checks an engine folder or a run file (`--help` lists its lines; `--self-test` proves it on the examples, the pairs and broken copies of the gold engine).
+Script: `scripts/content-check.mjs` checks an engine folder or a run file (`--help` lists its lines; `--self-test` proves it on the examples, the pairs and broken copies of the gold engine). `scripts/x-evidence-refresh.mjs` and `scripts/x-evidence-build.mjs` are the maintainer's, for a new snapshot; no job runs them and no user needs a key.
 
 ## Never ship
 
@@ -152,6 +155,9 @@ Script: `scripts/content-check.mjs` checks an engine folder or a run file (`--he
 | A client quotation that fits the post | The words in the brief, or no quotation |
 | "The algorithm penalises links" in a platform node | The dated limit, and the claim under `Confirm before relying on this` |
 | A weight from the X ranking code turned into "one reply equals N likes" | The statement number in [x-algorithm](references/x-algorithm.md), and its warning against that reading |
+| A winning post's first line, reworded, as the owner's hook | The hook type it shows, written from the brief in the owner's voice |
+| A view count, a multiple or a company from the X evidence in a draft | The brief's own figure, or none; the evidence stays on the `Evidence:` line |
+| "Posts that open with a number rank higher on X" | The row as its page gives it: the market, the snapshot date, the outlier rate and the baseline beside it |
 | "Let's dive in", an em dash, "it's not X, it's Y" | The fact the sentence was standing in for |
 | A phrase from the owner's `Never say` list | The sentence rewritten; if it returns, the node tuned |
 | A draft with no `Nodes:` line | The nodes it used, voice and platform among them |

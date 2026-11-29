@@ -13,6 +13,7 @@ npx skills add HKTITAN/skills --skill khe-content-engine
 - `review`: judges existing drafts against the engine and names the node to change for each fault.
 - `tune`: when a draft is wrong, changes the node that caused it, dates the change and runs again.
 - Marks any number or quotation the brief lacks as `[confirm]` instead of making one up.
+- For an owner who posts on X from a tech company, picks the X draft's hook type, form and length with a dated snapshot of what posts in their market got. The data is from [EGC Tracker](https://egctracker.com), pulled 2026-11-29 and shipped in the skill, so no key is needed. Nothing from the snapshot goes into a draft.
 - Checks every draft for the phrases and patterns that read as generated.
 - Never publishes or schedules anything. A person reads, approves and posts.
 - Ends every reply with what it could not verify.
@@ -73,19 +74,19 @@ node scripts/content-check.mjs --self-test                         # the gate ag
 
 `content-check.mjs` names every fault as a line. `--gate` ends `content-check passed` only when every never-intentional line is at 0, exits 1 with the counts otherwise, and exits 2 with `inconclusive` when it could not look.
 
-What it proves, for an engine: every required node exists, every link between nodes resolves, no node is orphaned, the voice node has at least three sourced samples and a never-say list, every platform node has a length limit and a dated-facts line, and no template blank is left. For a run: one draft per platform asked for, each inside its platform node's limit, no two drafts with the same first line, the same treatment or more than 20% of their sentences in common, every draft names its nodes, no banned phrase or pattern, no number or quotation that is absent from the brief and unmarked, and a `Not verified:` last line.
+What it proves, for an engine: every required node exists, every link between nodes resolves, no node is orphaned, the voice node has at least three sourced samples and a never-say list, every platform node has a length limit and a dated-facts line, an x-evidence node carries its snapshot date, and no template blank is left. For a run: one draft per platform asked for, each inside its platform node's limit, no two drafts with the same first line, the same treatment or more than 20% of their sentences in common, every draft names its nodes, no banned phrase or pattern, no number or quotation that is absent from the brief and unmarked, no seven words in a row from the opening of a post in the X evidence, a dated `Evidence:` line on a draft that used that evidence, and a `Not verified:` last line.
 
-What it does not prove: that a draft sounds like the person, that the hook is paid off, that two drafts differ in angle, that a figure in the brief is true, that a platform fact is still current, or that anyone agreed to be quoted. It reads text and never hears a voice. Passing is necessary, not sufficient.
+What it does not prove: that a draft sounds like the person, that the hook is paid off, that two drafts differ in angle, that a figure in the brief is true, that a platform fact is still current, that a first line was not reworded from someone else's post, or that anyone agreed to be quoted. It reads text and never hears a voice. Passing is necessary, not sufficient.
 
 `--self-test` also proves the lines that have no teaching pair, on broken copies of the gold engine, and checks that every claim line in `references/x-algorithm.md` carries a file path.
 
 ## What is inside
 
 - [SKILL.md](SKILL.md): the one idea, the four jobs with their steps, the hard rules, the reference table and the output format.
-- `references/`: `nodes.md` (the folder, each node's template, the brief, the run file), `voice-sampling.md`, `platforms.md` (one section per platform, facts dated and graded), `x-algorithm.md` (what the published X ranking code states, by file), `hooks.md`, `repurposing.md`, `tells.md` (the banned list the gate reads), `verify.md`, `review.md`, `teaching.md`, `sources.md`, and `gotchas.md` and `pov.md`, which are yours to edit.
-- `examples/`: one gold engine of ten nodes for an invented bookkeeper, and four gold runs: three platforms, a thread, a client quotation with an open mark, and a skipped platform.
-- `teaching/`: fifteen bad/good pairs, each named for the gate line its bad half raises. They are the gate's tests.
-- `scripts/`: `content-check.mjs` (the gate). Node 20 or newer, no dependencies.
-- [LICENSE](LICENSE): MIT. It covers this skill's own text and code.
+- `references/`: `nodes.md` (the folder, each node's template, the brief, the run file), `voice-sampling.md`, `platforms.md` (one section per platform, facts dated and graded), `x-algorithm.md` (what the published X ranking code states, by file), `x-evidence.md` and the `x-evidence/` folder (what posts by tech founders and employees got on X in one 30-day window, by market: generated pages, and the raw pull under `data/`), `hooks.md`, `repurposing.md`, `tells.md` (the banned list the gate reads), `verify.md`, `review.md`, `teaching.md`, `sources.md`, and `gotchas.md` and `pov.md`, which are yours to edit.
+- `examples/`: two gold engines, ten nodes for an invented bookkeeper and nine for an invented founder of an app whose engine has an x-evidence node, and five gold runs: three platforms, a thread, a client quotation with an open mark, a skipped platform, and an X post whose hook type the evidence helped choose.
+- `teaching/`: sixteen bad/good pairs, each named for the gate line its bad half raises. They are the gate's tests.
+- `scripts/`: `content-check.mjs` (the gate). Node 20 or newer, no dependencies. `x-evidence-refresh.mjs` and `x-evidence-build.mjs` are for the maintainer, to pull a new snapshot and write its pages; nothing in a job runs them.
+- [LICENSE](LICENSE): MIT. It covers this skill's own text and code, never the data in `references/x-evidence/data/` or the posts quoted from it.
 
-Sources: method adapted from Ronin's public X article on building a content engine (the saved copy carried no link to the post); the X ranking reference is a reading of [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm), Apache License 2.0, at commit `660cd74`; platform limits from the pages listed in `references/sources.md`, checked 2026-11-10. Not written or endorsed by any of them.
+Sources: method adapted from Ronin's public X article on building a content engine (the saved copy carried no link to the post); the X ranking reference is a reading of [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm), Apache License 2.0, at commit `52d4598`, read 2026-11-29; the X evidence is data from [EGC Tracker](https://egctracker.com), pulled 2026-11-29; platform limits from the pages listed in `references/sources.md`, checked 2026-11-10. Not written or endorsed by any of them.

@@ -20,7 +20,7 @@ From Odile, 2026-11-27, in her words, from the support inbox and from the app's 
 
 - Treatment: the single claim, with the two counts and what they do not show ([[repurpose]])
 - Hook: The number ([[hooks]])
-- Evidence: Numbers + Text only is at 28.0% against Personal story + Text only at 17.1%, so The number opens; text only, a short post ([[x-evidence]], snapshot 2026-11-29, EGC Tracker)
+- Evidence: it decided the hook type and nothing else. The brief funds The number and The admission, and not The release, since nothing shipped in the last seven days. Numbers + Text only is at 28.0% on 25 posts against Personal story + Text only at 17.1% on 41, with the market's baseline at 17.0%, so The number opens. Hot take + Text only is higher, 36.4% on 11 posts, and is passed over: [[hooks]] has no type for it. The form and the length were already settled: [[content-types]] makes text only and never uses One line for a result ([[x-evidence]], snapshot 2026-11-29, EGC Tracker)
 - Nodes: [[voice]], [[x]], [[hooks]], [[repurpose]], [[x-evidence]]
 
 ```text

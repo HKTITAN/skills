@@ -59,7 +59,7 @@ export const LINES = {
   'platform-no-limit': ['never', 'A platform node with no "Limit: <number> characters|words" line'],
   'platform-no-dated-facts': ['never', 'A platform node with no "Facts checked: YYYY-MM-DD" line'],
   placeholder: ['never', 'Template text left in a node: a bracketed blank, TODO, TBD or filler text'],
-  'evidence-no-date': ['never', 'An x-evidence node with no "Snapshot: YYYY-MM-DD" line, or a draft that names that node with no dated "Evidence:" line'],
+  'evidence-no-date': ['never', 'An x-evidence node with no "Snapshot: YYYY-MM-DD" line, or a draft that names that node and whose "Evidence:" line lacks the snapshot date of that node'],
   // a run
   'no-engine': ['never', 'The run has no "Engine:" line'],
   'no-brief': ['never', 'The run has no "## Brief" section, so no number or quotation can be traced'],
@@ -536,7 +536,14 @@ function checkRun(file, add, notChecked, tells) {
         for (const n of named) if (!engine.byName.has(n)) add('unknown-node', file, d.fields.nodes.lineNumber, `${who} names "${n}", which the engine does not have`)
         if (voice && !named.includes(voice.name)) add('draft-no-nodes', file, d.fields.nodes.lineNumber, `${who} does not name the voice node`)
         if (node && !named.includes(node.name)) add('draft-no-nodes', file, d.fields.nodes.lineNumber, `${who} does not name its own platform node`)
-        if (evidenceNode && named.includes(evidenceNode.name) && !/\b\d{4}-\d{2}-\d{2}\b/.test(d.fields.evidence?.value || '')) add('evidence-no-date', file, (d.fields.evidence || d.fields.nodes).lineNumber, `${who} names the x-evidence node and has no "Evidence:" line with the snapshot date`)
+        if (evidenceNode && named.includes(evidenceNode.name)) {
+          // The date must be the node's own snapshot date. A node with no readable Snapshot line has nothing to compare with: any date passes, as before, and the node raises its own evidence-no-date:.
+          const nodeSnapshot = snapshotDate(evidenceNode)
+          const dates = (d.fields.evidence?.value || '').match(/\b\d{4}-\d{2}-\d{2}\b/g) || []
+          const at = (d.fields.evidence || d.fields.nodes).lineNumber
+          if (nodeSnapshot && !dates.includes(nodeSnapshot)) add('evidence-no-date', file, at, `${who} names the x-evidence node and its "Evidence:" line ${dates.length ? `gives ${dates.join(', ')}` : 'has no date'}, not the node's snapshot date ${nodeSnapshot}`)
+          else if (!nodeSnapshot && !dates.length) add('evidence-no-date', file, at, `${who} names the x-evidence node and has no dated "Evidence:" line (the node has no snapshot date to compare it with, so any date would do)`)
+        }
       }
     }
 
@@ -787,9 +794,12 @@ function selfTest() {
         const [evName, evVoice, evPlatform] = ['x-evidence', 'voice', 'platform'].map((type) => nodeOf(evEngine, type).name)
         const evDraft = (evidenceLine, body) => `## Draft: ${evPlatform}\n\n- Treatment: the single claim\n${evidenceLine}- Nodes: [[${evVoice}]], [[${evPlatform}]], [[${evName}]]\n\n\`\`\`text\n${body}\n\`\`\`\n`
         const evRun = (drafts) => { const p = join(tmp, 'ev-runs', `t${Math.random().toString(36).slice(2)}.md`); writeFileSync(p, base({ platforms: evPlatform, drafts })); return lines(checkTarget({ kind: 'run', path: p }, [], tells)) }
-        const dated = '- Evidence: the number over the admission, snapshot 2026-11-29\n'
+        const nodeDate = snapshotDate(nodeOf(evEngine, 'x-evidence'))
+        const dated = `- Evidence: the number over the admission, snapshot ${nodeDate}\n`
         say(evRun(evDraft('', 'One line moved on the form and the season went better.')).includes('evidence-no-date'), 'a draft that names the x-evidence node with no dated Evidence line raises evidence-no-date:')
-        say(evRun(evDraft(dated, 'One line moved on the form and the season went better.')).length === 0, 'the same draft with a dated Evidence line raises nothing')
+        say(evRun(evDraft(dated, 'One line moved on the form and the season went better.')).length === 0, 'the same draft with the node\'s snapshot date on its Evidence line raises nothing')
+        const otherDate = '2026-11-28'
+        say(!!nodeDate && nodeDate !== otherDate && evRun(evDraft(dated.replace(nodeDate, otherDate), 'One line moved on the form and the season went better.')).includes('evidence-no-date'), 'a draft whose Evidence line gives a date other than the node\'s snapshot date raises evidence-no-date:')
         const copied = evidence ? [...evidence.runs.keys()].find((k) => !/\d/.test(k)) : null
         say(!!copied && evRun(evDraft(dated, `${copied}, and the season went better.`)).includes('evidence-copied'), `a draft that opens with ${COPY_RUN} words from a post in the X evidence raises evidence-copied:`)
       }

@@ -206,6 +206,6 @@ Not verified: <what nobody checked>
 
 - The draft sits in a fenced block so that it can be copied whole and measured.
 - A thread or a set of slides separates its parts with a line that holds only `---`.
-- An X draft that names the x-evidence node on its `Nodes:` line carries an `Evidence:` line with the snapshot date as `YYYY-MM-DD` (`evidence-no-date:`). When the evidence had nothing to choose between, the line reads `Evidence: not used`, with the reason, and the node stays off the `Nodes:` line.
+- An X draft that names the x-evidence node on its `Nodes:` line carries an `Evidence:` line with the node's own snapshot date as `YYYY-MM-DD` (`evidence-no-date:`; another date fails). When the evidence had nothing to choose between, the line reads `Evidence: not used`, with the reason, and the node stays off the `Nodes:` line.
 - `Not verified:` is the last line of the file.
 - The gold runs in `examples/runs/` are the model. Start from the closest one.

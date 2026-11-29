@@ -4,7 +4,7 @@ description: "Builds and runs a content engine: a folder of small linked markdow
 license: MIT
 metadata:
   author: Harshit Khemani
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Content engine

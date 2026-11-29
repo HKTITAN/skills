@@ -160,10 +160,11 @@ Run with Node from this folder.
 - `khe-sticker`: a sticker of any kind, its motion and its pack are its job; this skill keeps icons, logos and general SVG.
 - `khe-sound`: a reveal that makes a sound is cued to the contact frame this skill produces.
 - `khe-ui`: it owns which icon pack the product uses and at what size; this skill only draws to match it.
+- `draw-icons`: a custom icon set the product has no pack for, drawn from one `icons.yaml`, is its job; this skill cleans or animates one of its built files.
 - `stageshow`: icons going into a faux product demo are placed by it.
 - `pick-ui-library`: a resampling or timeline library is a dependency call, taken only when the morph or the choreography is the product.
 - `khe-auto`: it runs this skill's loop, with this skill's gate, as one step of a larger job.
 
-Names without the `khe-` prefix are other people's skills, not part of this one: `stageshow` is Benji Taylor's ([benjitaylor/skills](https://github.com/benjitaylor/skills)); `animate`, `emil-design-eng` and the rest are Emil Kowalski's ([emilkowalski/skills](https://github.com/emilkowalski/skills)). Install them from their own repos.
+Names without the `khe-` prefix are other people's skills, not part of this one: `stageshow` is Benji Taylor's ([benjitaylor/skills](https://github.com/benjitaylor/skills)); `animate`, `emil-design-eng` and the rest are Emil Kowalski's ([emilkowalski/skills](https://github.com/emilkowalski/skills)); `draw-icons` is Rony Kati's ([ronykax/skills](https://github.com/ronykax/skills)). Install them from their own repos.
 
 Harshit Khemani. MIT.

@@ -17,6 +17,7 @@ A reviewer who knows why the builder chose a treatment will agree with the treat
 - The output of `content-check.mjs --gate`, whole.
 - This file, [verify](verify.md), [tells](tells.md) and the `examples/` folder.
 - One line naming the closest gold run.
+- For a run with an `Evidence:` line: [x-evidence](x-evidence.md), and the page the engine's x-evidence node names.
 
 ## Never hand them
 
@@ -40,10 +41,10 @@ Then answer every question in [verify](verify.md), in order, from what you were 
 
 Return a ranked list:
 
-1. Facts: a number, a quotation, a result or a named person that the brief does not support.
+1. Facts: a number, a quotation, a result or a named person that the brief does not support. A figure, a name or a first line taken from the X evidence is one of these.
 2. Voice: a sentence the samples say the owner would not write, with the sample or trait it breaks.
 3. Treatment: two drafts doing the same job, a hook the body does not pay, a padded platform.
-4. Trace: a line whose cause cannot be found from the draft's node lines; a node fault the draft exposes.
+4. Trace: a line whose cause cannot be found from the draft's node lines; a node fault the draft exposes; an x-evidence node that does not say what its page says.
 5. The reply: a missing mark, a vague last line, any suggestion that something was posted.
 
 Each item: the sentence you would quote, the sample, node line, brief line or gate line that shows the fault, and the fix in one line. For a voice or treatment fault, name the node that caused it. Say what you could not check.
@@ -56,7 +57,7 @@ Each item: the sentence you would quote, the sample, node line, brief line or ga
 - Do not fix anything. Do not rewrite a draft. Do not soften a finding because the run is nearly done.
 - Judge against the owner's samples, never against your own preference for how a post reads.
 - A draft the gate passed can still fail here. The gate never heard the owner.
-- A claim about reach in a node with no source is a finding even when it is probably true.
+- A claim about reach in a node with no source is a finding even when it is probably true. A pattern from the X evidence written as how X ranks posts, or with no snapshot date, is the same finding.
 
 ## The review job's output
 

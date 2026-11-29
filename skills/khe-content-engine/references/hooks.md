@@ -36,7 +36,8 @@ The hooks node holds this owner's opening moves, never a universal list.
 - **One run, different types.** Each draft in a run opens with a different type, because a reader who follows the owner in two places recognises a repeated opening before they read it. The gate fails two drafts with the same first line (`same-hook:`).
 - **The hook is written in the owner's voice.** A type is a move. The words come from the voice node.
 - **No hook borrowed from a list of "viral" openers.** A template opener is a tell, and several are in [tells](tells.md).
-- **Claims about what a hook is worth are not facts.** Any figure for how much of a post's performance its first line decides is unverified and stays out of the node.
+- **A winning post shows a type and lends no words.** The first line of someone else's post is never copied into a draft and never reworded into one. The gate fails seven words in a row from the opening of a post in the X evidence (`evidence-copied:`); a reworded line is caught by reading.
+- **Claims about what a hook is worth are not facts.** Any figure for how much of a post's performance its first line decides is unverified and stays out of the node. A count from the X evidence is what some posts got in one window. It is said with its date and it stays in its own node.
 
 ## The payoff test
 
@@ -50,3 +51,5 @@ Run this on every draft before the gate. The gate cannot do it.
 ## On X
 
 Where the hook has to hold a reader who was about to scroll, and what follows from the published ranking code, is in [x-algorithm](x-algorithm.md), under What this means for a draft. Those rows are inferences and are marked as such.
+
+Which of the owner's types opens the X draft, when the brief funds more than one, is picked with the engine's x-evidence node if it has one: [x-evidence](x-evidence.md), How each job uses it. The evidence ranks the types already in the hooks node. It never adds one. When a label sits above the baseline in the owner's market and they have no type for it, tell them, and add the type only when they ask, as step 3 above says.

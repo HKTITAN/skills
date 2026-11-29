@@ -15,6 +15,8 @@ Three grades of fact, never mixed:
 
 Everything about reach, ranking, "the algorithm", best times and best lengths is in the third grade for every platform except where [x-algorithm](x-algorithm.md) supports it. A node's `Limit:` is the owner's ceiling, which is at or under the platform's.
 
+What posts got on X, by market, is in [x-evidence](x-evidence.md). It is none of the three grades: it is observed outcomes from one dated snapshot, kept in a node of its own and used to choose between options. It is never copied into a platform node as a fact, and it moves nothing out of a `Confirm before relying on this` list.
+
 All facts below were checked on 2026-11-10.
 
 ## X
@@ -31,11 +33,14 @@ Reported:
 
 From the published ranking code: see [x-algorithm](x-algorithm.md). Use its statements by number. Nothing else about reach on X is a fact.
 
+What posts by tech founders and employees got: see [x-evidence](x-evidence.md). It goes in the engine's x-evidence node with its snapshot date, never among the facts of the X node.
+
 Confirm before relying on this:
 
 - Whether a link in the main post reduces reach. The published code does not settle it.
 - Any best hour, any weekly count, any window after posting.
 - Whether hashtags help or hurt.
+- Any best opening, format or length, stated as a rule. The X evidence counts winners in one 30-day window among tech companies' people, and a count of winners is not a rule about X.
 - The exact length at which a long post is cut in the feed.
 
 What the form asks: the claim in the first line, since that line is the whole post for most readers. One thought to a paragraph. A thread is one step or one beat to a part, and its first part stands alone. The gate counts code points, so count a link as 23 by hand.

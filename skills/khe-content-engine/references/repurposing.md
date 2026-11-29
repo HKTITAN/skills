@@ -22,6 +22,8 @@ Before any draft, write the idea as one sentence that could be wrong: who, what 
 
 Two drafts in one run never have the same angle. The gate fails two drafts with the same `Treatment:` line (`same-treatment:`).
 
+On X, when the engine has an x-evidence node no more than 90 days old, the X draft's hook type, form and length are picked with it: of the types the brief funds and the forms the owner has, the one the node ranks highest ([x-evidence](x-evidence.md)). The node never changes the angle, the reader or the claim, never adds a form and never lifts the `Limit:`.
+
 ## Starting treatments by kind of platform
 
 Use these to write the owner's repurpose node. They are a starting point for the interview, and the owner's own practice replaces them.
@@ -63,4 +65,5 @@ Some ideas have nothing for a platform: an opinion has no method for the newslet
 
 - It never adds a fact, a number or a quotation that the brief lacks, to fill a longer form.
 - It never changes the claim to suit a platform.
+- It never takes a figure, a name or a line from the X evidence. The evidence picks the type, and the brief supplies everything the draft says.
 - It never produces a visual. Slide text and scripts are text; pictures and video belong to `khe-sticker`, `khe-demo`, `khe-launch-film` and `stageshow`.

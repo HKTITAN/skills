@@ -32,6 +32,9 @@ Exit 0 is a pass. Exit 1 is a never-intentional line above zero. Exit 2 is `inco
 - Is every `[confirm]` mark listed on the `Not verified:` line, for the owner to settle?
 - Is any number written as a word hiding a fact the brief lacks? The gate reads digits only.
 - Does any platform node state a reach or ranking fact with no source? For X, does it cite a statement in [x-algorithm](x-algorithm.md) by number?
+- For a draft with an `Evidence:` line: is a count, a multiple, a company, a person or a line from the X evidence anywhere in the draft, or copied into the brief to get it there? Does the first line read like someone else's post? Search `references/x-evidence/data/` for it.
+- Does the engine's x-evidence node say what its page says: the same rows, the same counts, the same snapshot date? Is the market the owner's own, or was the nearest one forced? By [x-evidence](x-evidence.md).
+- Does any node, draft or reply give a pattern from the X evidence as how X ranks posts, or cite a statement number for one?
 
 ## Voice
 
@@ -49,6 +52,7 @@ Exit 0 is a pass. Exit 1 is a never-intentional line above zero. Exit 2 is `inco
 - Run the payoff test in [hooks](hooks.md) on each draft. Can you quote the line that pays the hook?
 - Was each longer draft written from the brief, or is it the short one with more words?
 - Was a platform padded when it had nothing? It is skipped with a reason instead.
+- For an X draft in an engine with an x-evidence node: did the brief fund every option the evidence chose between, and does the `Evidence:` line name the options, the node and the snapshot date? Was a snapshot more than 90 days old, a row under 20 posts, or a gap under 5 points, left to decide anything? Does the line credit the evidence only with what it decided?
 
 ## Trace
 
@@ -64,7 +68,7 @@ Exit 0 is a pass. Exit 1 is a never-intentional line above zero. Exit 2 is `inco
 
 ## Lines that are never intentional
 
-Not candidates for judgment. Fix the cause and run the gate again. `--gate` ends `content-check passed` only when all are at 0. Clearing a line by hiding what it points at is a bug: writing "thirty-seven percent" clears `unmarked-number:` and leaves an invented figure in the post, and adding a fourth quotation of your own clears `voice-no-samples:` and leaves a voice nobody has.
+Not candidates for judgment. Fix the cause and run the gate again. `--gate` ends `content-check passed` only when all are at 0. Clearing a line by hiding what it points at is a bug: writing "thirty-seven percent" clears `unmarked-number:` and leaves an invented figure in the post, adding a fourth quotation of your own clears `voice-no-samples:` and leaves a voice nobody has, and changing two words of a copied first line clears `evidence-copied:` and leaves someone else's post under the owner's name.
 
 | Line | What it means |
 |---|---|
@@ -78,6 +82,7 @@ Not candidates for judgment. Fix the cause and run the gate again. `--gate` ends
 | `platform-no-limit:` | A platform node with no `Limit:` line. |
 | `platform-no-dated-facts:` | A platform node with no `Facts checked:` date. |
 | `placeholder:` | Template text left in a node. |
+| `evidence-no-date:` | An x-evidence node with no `Snapshot:` date, or a draft that names that node with no dated `Evidence:` line. |
 | `no-engine:` | A run with no `Engine:` line. |
 | `no-brief:` | A run with no `## Brief` section. |
 | `unknown-platform:` | A draft for a platform the engine has no node for. |
@@ -93,6 +98,7 @@ Not candidates for judgment. Fix the cause and run the gate again. `--gate` ends
 | `never-say:` | A phrase from the voice node's `Never say` list in a draft. |
 | `unmarked-number:` | A number in a draft that is not in the brief and has no `[confirm]` after it on its line. |
 | `unmarked-quote:` | Three or more words in double quotation marks that are not in the brief and have no `[confirm]` after them. |
+| `evidence-copied:` | Seven words in a row in a draft that open a post in the X evidence: the examples on its pages, in `hooks.json` and in the winning lists. |
 | `no-unverified:` | The last line is not `Not verified:` followed by what nobody checked. |
 
 ## Candidate lines
@@ -106,6 +112,7 @@ Reported for judgment. Look at each one. If it stands, write why in `CONTENT.md`
 | `trait-no-sample:` | A trait with no sample numbers. | Never. Find the sample or cut the trait. |
 | `thin-samples:` | Under 60 words of samples in all. | Only when the owner writes very short posts and there are more than five samples. |
 | `stale-facts:` | A `Facts checked:` date more than 180 days old. | Never. Check the facts again and change the date. |
+| `stale-evidence:` | An x-evidence node whose `Snapshot:` date is more than 90 days old. | Until the skill ships a newer snapshot. The node stays as a record, and a run picks without it and says so. |
 | `confirm-open:` | A `[confirm]` mark in a draft. | Until the owner settles it. It is listed in the reply. |
 | `skipped-platform:` | A platform asked for and skipped. | When the reason is that the idea has nothing for it. |
 | `hook-not-in-node:` | A `Hook:` line that names no type in the hooks node. | Never. Use a type the owner has, or tune the hooks node first. |
@@ -120,6 +127,9 @@ Reported for judgment. Look at each one. If it stands, write why in `CONTENT.md`
 | Two drafts open the same way (`same-hook:`) | Pick a second hook type the brief can fund. Rewrite the first line and check its payoff |
 | A percentage you worked out yourself (`unmarked-number:`) | Remove it, or mark it `[confirm]` and list it for the owner. Never spell it as words |
 | A quotation that fits the post too well (`unmarked-quote:`) | Delete it. A quotation comes from the brief or does not exist |
+| The first line is a winning post with a few words changed (`evidence-copied:`) | Close the evidence page. Write the line from the brief, in the type of opening the evidence chose. Never reword the copied line |
+| An X draft names the x-evidence node and gives no date (`evidence-no-date:`) | Write the `Evidence:` line: what was chosen, between which options, the node and the snapshot date |
+| "Posts that open with a number do better on X", in a node or a reply | Say what the page says: which market, which snapshot, how many outlier posts, at what rate against the baseline. Or cut it |
 | "Let's dive in", an em dash, "not just X but Y" (`tell:`) | Find the fact the sentence stood in for and write that. Never swap in a synonym |
 | A phrase the owner banned (`never-say:`) | Rewrite the sentence. If it keeps coming back, the cause is in a node: tune it |
 | The draft runs past the limit (`over-limit:`) | Cut to the treatment. If the idea needs the room, it belongs on a platform with more |
@@ -145,6 +155,8 @@ The gate reads text. It never sees the owner, their readers or a platform.
 - Whether a number in the brief is true, or means in the draft what it meant in the brief.
 - Numbers written as words, and quotations in single quotation marks.
 - Whether a platform fact is still current. It checks only that a date exists and how old it is.
+- Whether a first line was reworded from someone else's post. It finds seven words in a row from the opening of a post in the X evidence, and nothing looser. It reads the examples on the pages, `hooks.json` and the winning lists, never the 20,517 posts in the market files.
+- Whether an x-evidence node's counts match the page it names, whether the market is the owner's, and whether the evidence chose between options the brief funds.
 - How a platform weights links, emoji or scripts when it counts. The gate counts code points; on X a link counts as 23 and an emoji as 2.
 - Whether a sample was written by the owner.
 - Whether a person named or quoted agreed to it.
@@ -156,6 +168,10 @@ The gate reads text. It never sees the owner, their readers or a platform.
 - **A reply window on X.** The article gives 30 minutes of replying after posting as an algorithm advantage. The files read name no such window. Not used.
 - **Posting frequency and best hours.** The article gives counts and hours for every platform. The published X code names neither, and no source was given for the others. The cadence node holds the owner's own answer.
 - **The one-quotation rule.** This skill quotes the article once, in [sources](sources.md). A draft may quote as many people as the brief supplies; the two rules are about different things.
+- **The X evidence and the X ranking code.** [x-evidence](x-evidence.md) counts what some posts got, and [x-algorithm](x-algorithm.md) reads what the code computes. Where they seem to agree, neither is cited for the other. Where they seem to disagree, neither overrules the other: a node states each under its own heading, and a draft is written from neither.
+- **Best lengths, and a length row in the x-evidence node.** [platforms](platforms.md) puts every best length in the third grade. That holds. The row is a dated count used to choose between the owner's forms. It is no platform fact and never enters a platform node.
+- **A label that wins, and a hook type the owner lacks.** [hooks](hooks.md) keeps a type only when the owner has used it or asks for it. That rule wins. Tell the owner what the page shows, and add the type only when they ask.
+- **The source's templates, plays and "what to steal".** The evidence pages carry them as the source wrote them. A template filled in is an opener borrowed from a list, which [hooks](hooks.md) forbids. They can inform the node. They never reach a draft.
 - **SKILL.md says a draft is "ready for a person to publish".** A draft with a `confirm-open:` line is not ready until the owner settles the mark. This file is the more specific.
 
 ## Hand over
@@ -170,6 +186,7 @@ Samples: <how many, from where, supplied by whom>          (setup, tune)
 Interview: <the questions asked and the answers, in the owner's words>          (setup)
 Claim: <the one sentence>          (run)
 Treatments: <platform> → <treatment> → <hook type>          (run)
+X evidence: <market> → <what it decided, and between which options> → <snapshot date>, EGC Tracker          (run, when the engine has the node)
 Nodes changed: <node> → <what changed> → <the draft line that caused it>          (tune)
 Gate: <the last line of content-check.mjs --gate, pasted>
 Candidates: <each candidate line> → <why it stands, or the fix>

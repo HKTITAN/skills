@@ -5,11 +5,11 @@ summary: The bad/good pairs in teaching/, one row per folder. Each bad half has 
 
 # Teaching pairs
 
-`teaching/` holds fifteen pairs. Each folder is named for the gate line its `bad.md` raises, and holds the same run or the same node twice with one thing wrong in `bad.md`. Every `bad.md` opens with a comment that names the fault; in a node it follows the frontmatter.
+`teaching/` holds sixteen pairs. Each folder is named for the gate line its `bad.md` raises, and holds the same run or the same node twice with one thing wrong in `bad.md`. Every `bad.md` opens with a comment that names the fault; in a node it follows the frontmatter.
 
 Use a pair to diagnose a fault in your own work: find the folder whose name matches the gate line you got, or whose bad half reads like your draft, then read why the good half works. The bad halves are never starting points. Start from the gold in `examples/`.
 
-The pairs are also the gate's tests. `node scripts/content-check.mjs --self-test` checks that every `bad.md` raises the line its folder is named for and no other never-intentional line, and that every `good.md` raises none. The run pairs use the gold engine in `examples/engine/`.
+The pairs are also the gate's tests. `node scripts/content-check.mjs --self-test` checks that every `bad.md` raises the line its folder is named for and no other never-intentional line, and that every `good.md` raises none. The run pairs use the gold engine in `examples/engine/`, except `evidence-copied`, which uses `examples/engine-ai-apps/`, the gold engine with an x-evidence node.
 
 ## Runs: the facts
 
@@ -18,6 +18,7 @@ The pairs are also the gate's tests. `node scripts/content-check.mjs --self-test
 | `teaching/unmarked-number` | "That is 37% faster", arithmetic the brief never did | State the two figures the brief gives. A derived figure is the owner's to approve, marked `[confirm]`, or it is cut. |
 | `teaching/unmarked-quote` | A client quotation written to fit the post | Delete it. The brief has the one thing the client said; a quotation nobody said is a fabricated testimonial. |
 | `teaching/no-unverified` | The last line, "ready to post" | `Not verified:` and what nobody checked. A claim of readiness reads the same with or without the checking. |
+| `teaching/evidence-copied` | The X draft's first line: the opening of a winning post from the X evidence, with its last words changed | Write the first line from the brief, in the owner's voice. The evidence chose the type of opening; the sentence is someone else's post. |
 
 ## Runs: the treatment
 
@@ -48,4 +49,4 @@ The pairs are also the gate's tests. `node scripts/content-check.mjs --self-test
 
 ## Lines with no pair
 
-`missing-node:`, `untyped-node:`, `broken-link:`, `orphan-node:`, `audience-no-segment:`, `platform-no-limit:`, `no-engine:`, `no-brief:`, `unknown-platform:`, `no-treatment:`, `unknown-node:` and every candidate line have no folder. The self-test proves each of the never-intentional ones on a broken copy of the gold engine or on the smallest run that raises it. Their meanings are in [verify](verify.md).
+`missing-node:`, `untyped-node:`, `broken-link:`, `orphan-node:`, `audience-no-segment:`, `platform-no-limit:`, `evidence-no-date:`, `no-engine:`, `no-brief:`, `unknown-platform:`, `no-treatment:`, `unknown-node:` and every candidate line have no folder. The self-test proves each of the never-intentional ones on a broken copy of the gold engine or on the smallest run that raises it. Their meanings are in [verify](verify.md).

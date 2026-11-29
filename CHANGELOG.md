@@ -6,7 +6,7 @@ What changed in kheSkills, newest first. One entry per day that something a user
 
 ### Added
 
-- Rony Kati's [draw-icons](https://github.com/ronykax/skills/tree/main/skills/draw-icons) is linked in `skills/draw-icons` beside the other authors' skills and served as the `rony-kati` plugin. `khe-auto` (in `kheskills` 1.3.4) routes a custom icon set to it, and `khe-svg` hands it a set the product has no pack for.
+- Rony Kati's [draw-icons](https://github.com/ronykax/skills/tree/main/skills/draw-icons) is linked in `skills/draw-icons` beside the other authors' skills and served as the `rony-kati` plugin. `khe-auto` (in `kheskills` 1.3.4) routes a custom icon set to it, and `khe-svg` hands it a custom icon set and every new or changed icon in a project with an `icons.yaml`.
 
 ## 2026-11-21
 

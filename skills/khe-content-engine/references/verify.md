@@ -82,7 +82,7 @@ Not candidates for judgment. Fix the cause and run the gate again. `--gate` ends
 | `platform-no-limit:` | A platform node with no `Limit:` line. |
 | `platform-no-dated-facts:` | A platform node with no `Facts checked:` date. |
 | `placeholder:` | Template text left in a node. |
-| `evidence-no-date:` | An x-evidence node with no `Snapshot:` date, or a draft that names that node with no dated `Evidence:` line. |
+| `evidence-no-date:` | An x-evidence node with no `Snapshot:` date, or a draft that names that node and whose `Evidence:` line does not carry the node's own snapshot date (a different date fails). When the node has no readable `Snapshot:` date there is nothing to compare with, and any date on the line passes. |
 | `no-engine:` | A run with no `Engine:` line. |
 | `no-brief:` | A run with no `## Brief` section. |
 | `unknown-platform:` | A draft for a platform the engine has no node for. |
@@ -128,7 +128,7 @@ Reported for judgment. Look at each one. If it stands, write why in `CONTENT.md`
 | A percentage you worked out yourself (`unmarked-number:`) | Remove it, or mark it `[confirm]` and list it for the owner. Never spell it as words |
 | A quotation that fits the post too well (`unmarked-quote:`) | Delete it. A quotation comes from the brief or does not exist |
 | The first line is a winning post with a few words changed (`evidence-copied:`) | Close the evidence page. Write the line from the brief, in the type of opening the evidence chose. Never reword the copied line |
-| An X draft names the x-evidence node and gives no date (`evidence-no-date:`) | Write the `Evidence:` line: what was chosen, between which options, the node and the snapshot date |
+| An X draft names the x-evidence node and gives no date, or a date that is not the node's `Snapshot:` (`evidence-no-date:`) | Write the `Evidence:` line: what was chosen, between which options, the node and the snapshot date copied from the node |
 | "Posts that open with a number do better on X", in a node or a reply | Say what the page says: which market, which snapshot, how many outlier posts, at what rate against the baseline. Or cut it |
 | "Let's dive in", an em dash, "not just X but Y" (`tell:`) | Find the fact the sentence stood in for and write that. Never swap in a synonym |
 | A phrase the owner banned (`never-say:`) | Rewrite the sentence. If it keeps coming back, the cause is in a node: tune it |

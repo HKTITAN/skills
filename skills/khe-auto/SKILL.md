@@ -1,6 +1,6 @@
 ---
 name: khe-auto
-description: "The mode that runs the rest. Reads a request, picks a playbook or the one or two skills that own it, says why in a line, then does the work in order. Covers every skill in this collection: the khe skills (UI craft, design tokens, SVG, diagrams, sound, launch films), the skills by Emil Kowalski and Benji Taylor linked beside them, Vercel's `ui-sdk` and agent skills, and the engineering skills of Lauren Tan (poteto) and Matt Pocock. Use when a request names no skill, spans several, or someone says \"auto\", \"which skill\", \"where do I start\", \"what order\", \"list the skills\", \"make this better\", \"I need a launch video\", \"build this screen\", \"build it with ui-sdk\", \"we ship Thursday\", \"the agent keeps doing this\". When the request already names a skill, use that skill."
+description: "The mode that runs the rest. Reads a request, picks a playbook or the one or two skills that own it, says why in a line, then does the work in order. Covers every skill in this collection: the khe skills (UI craft, design tokens, SVG, diagrams, sound, launch films), the skills by Emil Kowalski and Benji Taylor linked beside them, Vercel's `ui-sdk`, `eve` and agent skills, and the engineering skills of Lauren Tan (poteto) and Matt Pocock. Use when a request names no skill, spans several, or someone says \"auto\", \"which skill\", \"where do I start\", \"what order\", \"list the skills\", \"make this better\", \"I need a launch video\", \"build this screen\", \"build it with ui-sdk\", \"we ship Thursday\", \"the agent keeps doing this\". When the request already names a skill, use that skill."
 license: MIT
 metadata:
   author: Harshit Khemani
@@ -194,6 +194,8 @@ Start with `khe-poteto-pyramid` when the request is about agents repeating a mis
 | The job | Skill | Whose |
 |---|---|---|
 | The agent keeps making the same mistake: put the correction at the highest layer of the pyramid that holds it, build it, prove it fails on the past case; sweep a repo for repeat mistakes, triage an AGENTS.md, audit how far agents can be trusted | `khe-poteto-pyramid` | here |
+| Build, change or verify an agent on Vercel's eve framework: scaffold with its CLI, read the installed docs, memoize reads, gate side effects, prove the change with a real turn | `khe-eve` | here |
+| The eve framework's own API surface, pointing at the docs bundled with the `eve` package | `eve` | Vercel |
 | Her whole rigorous workflow for any non-trivial task, routing to her playbooks and principles | `poteto-mode` | Lauren Tan |
 | Which of her skills or playbooks fits a task | `poteto-help` | Lauren Tan |
 | Her own sweep: mine history for mistake classes and fix each at the highest level, keeping a rule table | `correct` | Lauren Tan |
@@ -244,6 +246,7 @@ If the folder is not there, the skill is not installed. Name it and give the lin
 - Lauren Tan's pstack: the plugin, built for Claude Code from her Cursor original. In Claude Code, `/plugin marketplace add cursor/plugins` then `/plugin install pstack@cursor-plugins`; call each skill as `/pstack:<name>` (`/pstack:correct`), and it reads pstack's Claude Code adapter first. In Cursor, `/add-plugin pstack`. For one skill in another agent, `npx skills add cursor/plugins --skill <name>`.
 - Matt Pocock's: `npx skills add mattpocock/skills --skill <name>`, or the whole set with `claude plugin install mattpocock-skills@claude-plugins-official`. `pocock-code-review` and `pocock-tdd` are named `code-review` and `tdd` in his repo.
 - The four `ui-sdk-*` skills are the UI SDK repository's own contributor skills, in its `.agents/skills` folder. They are for work inside that repository and are read from a clone of it.
+- Vercel's `eve`: `npx skills add vercel/eve --skill eve`. The docs that match the project's version also ship in `node_modules/eve/docs`.
 - Vercel's `ui-sdk`: `npx skills add vercel-labs/ui --skill ui-sdk`. The copy that matches the project's version also ships at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`; when that file is there, read it in place of installing.
 
 ## Overlaps
@@ -292,6 +295,8 @@ Each pair is one question, not two skills to read.
 | `khe-decision` / `khe-brain-isb` | The isb-skills notes on a business question, or a decision put to several brains? | What the notes say on a framework or a model, with the file: khe-brain-isb. A business decision that the notes and at least one other brain both speak to: khe-decision, which seats khe-brain-isb and labels its own call. |
 | `khe-decision` / `khe-brain-harshit` | What Harshit has posted on a question, or a decision put to several brains? | His posted view on a product, game, AI or startup question: khe-brain-harshit. A decision that his posts and other brains' work both speak to: khe-decision, which cites his seat like any other and decides nothing for him. |
 | `khe-decision` / `khe-brain-gary` | One person's stated view on marketing, attention, content or a platform by year, or a decision put to several brains? | What Gary Vaynerchuk said in his videos and articles, with the piece, the minute and the year: khe-brain-gary. A content, brand or career decision that his corpus and at least one other brain both speak to: khe-decision, which seats khe-brain-gary with the year of each claim and decides nothing for him. |
+| `khe-eve` / `eve` | The procedure, the gate and the proof that a change ran, or the API surface itself? | Building, changing or shipping an eve agent: khe-eve, which reads the installed docs the way `eve` points at them. A question about one API or file convention: `eve`, or the docs bundled in `node_modules/eve/docs`. |
+| `khe-eve` / `deploy-to-vercel` | Is the agent right, or is the deploy the job? | Whether the agent is safe to put in front of callers: khe-eve, `ship`. Getting the build to a URL: deploy-to-vercel. Both: khe-eve first, then deploy-to-vercel. |
 | `khe-poteto-pyramid` / `correct` | Her own procedure by name, or a correction placed and proved with a record and a gate? | Named: correct. Otherwise khe-poteto-pyramid, which links her skills for the deep parts. |
 | `khe-poteto-pyramid` / `learn-taste` | A design taste to write down, or a mistake a tool could stop? | Taste, from a design session: learn-taste. A repeat mistake in code: khe-poteto-pyramid. |
 | `tdd` / `pocock-tdd` | Fixing a bug with a cheap local test, or building a feature test-first? | A bug, or inside poteto-mode: tdd. A feature, red-green-refactor, integration tests: pocock-tdd. |
@@ -304,7 +309,7 @@ Each pair is one question, not two skills to read.
 
 ## When nothing fits
 
-Say so. The skills here cover design, Swift, React and the engineering practices in the Engineering table. Backend logic, data fetching, state management and build tooling have no skill of their own here yet. Answer normally and say no skill here applies.
+Say so. The skills here cover design, Swift, React and the engineering practices in the Engineering table. Backend logic other than an eve agent, data fetching, state management and build tooling have no skill of their own here yet. Answer normally and say no skill here applies.
 
 ## Examples
 

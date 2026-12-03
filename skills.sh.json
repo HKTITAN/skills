@@ -41,9 +41,10 @@
     },
     {
       "title": "Engineering",
-      "description": "How far you can trust coding agents: every correction moved to the code, a check, or verification, before a line of prose.",
+      "description": "How far you can trust coding agents: every correction moved to the code, a check, or verification, before a line of prose. And agents built on Vercel's eve, proven by a real turn.",
       "skills": [
-        "khe-poteto-pyramid"
+        "khe-poteto-pyramid",
+        "khe-eve"
       ]
     },
     {

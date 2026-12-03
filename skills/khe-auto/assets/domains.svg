@@ -94,9 +94,9 @@
     <text class="sub" x="548" y="204">9 here, 0 linked</text>
     <rect class="bar here" x="464" y="256" width="8" height="16" rx="2"/>
     <text class="sub" x="484" y="268">1 here, 0 linked</text>
-    <rect class="bar here" x="464" y="320" width="8" height="16" rx="2"/>
-    <rect class="bar linked" x="472" y="320" width="272" height="16" rx="2"/>
-    <text class="sub" x="756" y="332">1 here, 34 linked</text>
+    <rect class="bar here" x="464" y="320" width="16" height="16" rx="2"/>
+    <rect class="bar linked" x="480" y="320" width="280" height="16" rx="2"/>
+    <text class="sub" x="772" y="332">2 here, 35 linked</text>
   </g>
   <g class="legend" transform="translate(32 396)">
     <line class="rule" x1="0" y1="-16" x2="832" y2="-16"/>
@@ -104,6 +104,6 @@
     <text x="32" y="4">here, a khe- skill in this repo</text>
     <rect class="bar linked" x="208" y="-6" width="24" height="12" rx="2"/>
     <text x="240" y="4">linked, kept in its author's own repo</text>
-    <text x="464" y="4">20 here and 70 linked, one row each in SKILL.md.</text>
+    <text x="464" y="4">21 here and 71 linked, one row each in SKILL.md.</text>
   </g>
 </svg>

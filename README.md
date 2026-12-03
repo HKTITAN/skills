@@ -64,6 +64,7 @@ If you already know the skill, call it directly.
 | [khe-brain-yc](skills/khe-brain-yc/README.md) | "what does YC say about" | An answer from 88 Y Combinator essays, posts and talks with the partner who said it named and the piece linked, and a plan pressure-tested against them. |
 | [khe-decision](skills/khe-decision/README.md) | "put this to the council" | One decision put to every installed brain whose corpus covers it: each seat cited in its own brain's format, where the published material agrees and disagrees, what none of it covers, and a recommendation labelled as the skill's own synthesis. |
 | [khe-poteto-pyramid](skills/khe-poteto-pyramid/README.md) | "the agent keeps doing this" | The correction moved to where the next agent cannot make the mistake: the code, a check whose error names the fix, or verification, proved on the past mistake, with the AGENTS.md line it replaces deleted. |
+| [khe-eve](skills/khe-eve/README.md) | "build an eve agent" | An agent on Vercel's eve scaffolded by its own CLI, written from the docs of the installed version, safe to run twice and closed to callers nobody chose, and proven by a real turn instead of a green build. |
 | [khe-package](skills/khe-package/README.md) | "package this", "make a video of this for X" | Three ideas as stills, then a video rendered frame by frame at 60 fps, sharp on a phone, with your system's real cursor, and a first line written for a stranger. |
 | [khe-content-engine](skills/khe-content-engine/README.md) | "build me a content engine" | Your voice, audience and platforms written down once, then one idea turned into a different draft for each platform. You post them. |
 
@@ -79,7 +80,7 @@ If you are an agent choosing a skill, read [`llms.txt`](llms.txt): every skill, 
 In Claude Code they install as plugins from one marketplace. Add it with `--sparse`, exactly as below: the linked skills are git submodules beside mine, and without it Claude Code downloads all of them and the add times out.
 
 ```text
-/plugin marketplace add HKTITAN/skills --sparse .claude-plugin agents skills/khe-auto skills/khe-brain-benji skills/khe-brain-emil skills/khe-brain-enrico skills/khe-brain-gary skills/khe-brain-harshit skills/khe-brain-isb skills/khe-brain-varun skills/khe-brain-yc skills/khe-content-engine skills/khe-decision skills/khe-demo skills/khe-design-tokens skills/khe-diagram skills/khe-launch-film skills/khe-package skills/khe-poteto-pyramid skills/khe-sound skills/khe-sticker skills/khe-svg skills/khe-ui
+/plugin marketplace add HKTITAN/skills --sparse .claude-plugin agents skills/khe-auto skills/khe-brain-benji skills/khe-brain-emil skills/khe-brain-enrico skills/khe-brain-gary skills/khe-brain-harshit skills/khe-brain-isb skills/khe-brain-varun skills/khe-brain-yc skills/khe-content-engine skills/khe-decision skills/khe-demo skills/khe-design-tokens skills/khe-diagram skills/khe-eve skills/khe-launch-film skills/khe-package skills/khe-poteto-pyramid skills/khe-sound skills/khe-sticker skills/khe-svg skills/khe-ui
 /plugin install kheskills@kheskills
 /plugin install khe-brain@kheskills
 ```
@@ -92,7 +93,7 @@ For a team, put the same in the project's `.claude/settings.json`, so everyone w
 {
   "extraKnownMarketplaces": {
     "kheskills": {
-      "source": { "source": "github", "repo": "HKTITAN/skills", "sparsePaths": [".claude-plugin","agents","skills/khe-auto","skills/khe-brain-benji","skills/khe-brain-emil","skills/khe-brain-enrico","skills/khe-brain-gary","skills/khe-brain-harshit","skills/khe-brain-isb","skills/khe-brain-varun","skills/khe-brain-yc","skills/khe-content-engine","skills/khe-decision","skills/khe-demo","skills/khe-design-tokens","skills/khe-diagram","skills/khe-launch-film","skills/khe-package","skills/khe-poteto-pyramid","skills/khe-sound","skills/khe-sticker","skills/khe-svg","skills/khe-ui"] }
+      "source": { "source": "github", "repo": "HKTITAN/skills", "sparsePaths": [".claude-plugin","agents","skills/khe-auto","skills/khe-brain-benji","skills/khe-brain-emil","skills/khe-brain-enrico","skills/khe-brain-gary","skills/khe-brain-harshit","skills/khe-brain-isb","skills/khe-brain-varun","skills/khe-brain-yc","skills/khe-content-engine","skills/khe-decision","skills/khe-demo","skills/khe-design-tokens","skills/khe-diagram","skills/khe-eve","skills/khe-launch-film","skills/khe-package","skills/khe-poteto-pyramid","skills/khe-sound","skills/khe-sticker","skills/khe-svg","skills/khe-ui"] }
     }
   }
 }
@@ -108,6 +109,7 @@ The same marketplace serves the skills I use from other people, each straight fr
 /plugin install pstack@kheskills
 /plugin install rony-kati@kheskills
 /plugin install vercel@kheskills
+/plugin install vercel-eve@kheskills
 /plugin install vercel-ui-sdk@kheskills
 ```
 
@@ -235,6 +237,7 @@ npx skills add emilkowalski/skills
 ```sh
 npx skills add vercel-labs/ui --skill ui-sdk
 npx skills add vercel-labs/agent-skills
+npx skills add vercel/eve --skill eve
 ```
 
 | Skill | What I use it for |
@@ -253,8 +256,9 @@ npx skills add vercel-labs/agent-skills
 | [ui-sdk-expert-review](https://github.com/vercel-labs/ui/blob/main/.agents/skills/ui-sdk-expert-review/SKILL.md) | Reviewing a change to the UI SDK repository. |
 | [ui-sdk-unslop](https://github.com/vercel-labs/ui/blob/main/.agents/skills/ui-sdk-unslop/SKILL.md) | Cleaning a diff in the UI SDK repository. |
 | [ui-sdk-write-docs](https://github.com/vercel-labs/ui/blob/main/.agents/skills/ui-sdk-write-docs/SKILL.md) | Writing docs for the UI SDK site. |
+| [eve](https://github.com/vercel/eve/blob/main/skills/eve/SKILL.md) | The API surface of the eve agent framework, pointing at the docs bundled with the package. `khe-eve` holds the procedure, the gate and the verification on top of it. |
 
-All fourteen are pinned in `skills/` like the others: nine from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) and five from [vercel-labs/ui](https://github.com/vercel-labs/ui). The four `ui-sdk-*` skills are that repository's own contributor skills, from its `.agents/skills` folder, and are useful only for work inside it. `ui-sdk` is the one to install for building with the library. The skill lives inside the UI SDK monorepo, at `packages/core/skills/ui-sdk`, so the pin follows the whole library and moves whenever the library does. The copy that matches your project ships with the package, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`. UI SDK is in beta.
+All fifteen are pinned in `skills/` like the others: nine from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), five from [vercel-labs/ui](https://github.com/vercel-labs/ui) and `eve` from [vercel/eve](https://github.com/vercel/eve). The four `ui-sdk-*` skills are that repository's own contributor skills, from its `.agents/skills` folder, and are useful only for work inside it. `ui-sdk` is the one to install for building with the library. The skill lives inside the UI SDK monorepo, at `packages/core/skills/ui-sdk`, so the pin follows the whole library and moves whenever the library does. The copy that matches your project ships with the package, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`. UI SDK is in beta.
 
 `npx skills add HKTITAN/skills` installs only my skills. Install theirs from their repos with the commands above.
 

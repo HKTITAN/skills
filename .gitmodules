@@ -278,3 +278,7 @@
 	path = skills/plotter
 	url = https://github.com/pasqualevitiello/plotter.git
 	update = none
+[submodule "skills/eve"]
+	path = skills/eve
+	url = https://github.com/vercel/eve.git
+	update = none

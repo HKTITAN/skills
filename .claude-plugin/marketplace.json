@@ -116,33 +116,11 @@
         "source": "github",
         "repo": "emilkowalski/skills"
       },
-      "description": "Emil Kowalski's skills: UI craft, motion, gestures, mobile feel, taste. Served from emilkowalski/skills, not copied.",
+      "description": "Emil Kowalski's skills: UI craft, motion, gestures, mobile feel, taste. Served from emilkowalski/skills as its own plugin, not copied.",
       "homepage": "https://github.com/emilkowalski/skills",
       "author": {
         "name": "Emil Kowalski"
-      },
-      "strict": false,
-      "skills": [
-        "./skills/animate",
-        "./skills/animate-expo",
-        "./skills/animation-performance",
-        "./skills/animation-vocabulary",
-        "./skills/apple-design",
-        "./skills/ask-sonner",
-        "./skills/break-ui",
-        "./skills/choreograph",
-        "./skills/emil-design-eng",
-        "./skills/find-animation-opportunities",
-        "./skills/gestures",
-        "./skills/improve-animations",
-        "./skills/learn-taste",
-        "./skills/mobile-native",
-        "./skills/pick-ui-library",
-        "./skills/prototype",
-        "./skills/remove-animations",
-        "./skills/review-animations",
-        "./skills/write-swift"
-      ]
+      }
     },
     {
       "name": "matt-pocock",

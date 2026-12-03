@@ -75,7 +75,7 @@ Three install paths read this repo, each through its own manifest. `scripts/mark
 
 ## Other people's skills in the marketplace
 
-`scripts/marketplace.mjs` writes one plugin per author into `.claude-plugin/marketplace.json` (`emil-kowalski`, `benji-taylor`, `vercel`, `vercel-ui-sdk`, `vercel-eve`, `pstack`, `matt-pocock`), each with a `github` source pointing at the author's repo and `strict: false` with the skill folders the README's From others links name. pstack is served whole through a `git-subdir` source at `harness/pstack/claude-code`, Cursor's Claude Code build. After linking a skill and adding its README link, run `node scripts/marketplace.mjs`; `scripts/check.mjs` fails while the file is out of date.
+`scripts/marketplace.mjs` writes one plugin per author into `.claude-plugin/marketplace.json` (`emil-kowalski`, `benji-taylor`, `vercel`, `vercel-ui-sdk`, `vercel-eve`, `pstack`, `matt-pocock`), each with a `github` source pointing at the author's repo and `strict: false` with the skill folders the README's From others links name. pstack is served whole through a `git-subdir` source at `harness/pstack/claude-code`, Cursor's Claude Code build. A repo that ships its own `plugin.json` (`emilkowalski/skills` since 2026-12-03, `mattpocock/skills`) is served whole too, with `whole: true` in the script's `REPOS` and no `skills` list: Claude Code refuses to load a plugin whose own manifest and marketplace entry both list components, and the script stops when `REPOS` disagrees with the author's repo. After linking a skill and adding its README link, run `node scripts/marketplace.mjs`; `scripts/check.mjs` fails while the file is out of date.
 
 ## kheAgents
 

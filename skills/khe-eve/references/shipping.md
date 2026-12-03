@@ -11,8 +11,8 @@ summary: The pre-production pass for an eve agent: the ten checks with the evide
 
 | # | Check | Evidence |
 |---|---|---|
-| 1 | The [verifying](verifying.md) loop passed, steps 1 to 6 | The gate's last line, the typecheck and build exit codes, the settled turn, the eval exit code |
-| 2 | Route auth is real | `agent/channels/eve.ts` holds no `placeholderAuth()`, an authenticator of the product's own comes first, and `none()` is absent or the user chose it for a public demo |
+| 1 | The [verifying](verifying.md) loop passed, steps 1 to 6, with the gate run as `--gate --ship` | The gate's last line (`eve-check passed` under `--ship`), the typecheck and build exit codes, the settled turn, the eval exit code |
+| 2 | Route auth is real | `agent/channels/eve.ts` holds no `placeholderAuth()` and is not `localDev()` alone (`--ship` fails both), an authenticator of the product's own comes first, and `none()` is absent or the user chose it for a public demo |
 | 3 | Every custom channel route authenticates | Each `defineChannel` route verifies its caller before `send`; each `auth: null` has a reason the user accepted |
 | 4 | Every side-effecting tool is gated and keyed | For each tool that writes outside the process: its `approval`, and its idempotency key or check-before-act. List them |
 | 5 | Every connection is narrowed | `tools.allow` (or `operations.allow`), and an `approval` policy that matches qualified names and ends in `"user-approval"` |

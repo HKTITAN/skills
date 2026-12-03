@@ -53,9 +53,9 @@ Start from `examples/tracker-connection`.
 1. Your own authenticator first: a custom `AuthFn` that maps your session, API key or JWT to `{ authenticator, principalId, principalType, attributes }`, or a helper: `jwtHmac()`, `jwtEcdsa()`, `oidc()`, `httpBasic()`.
 2. `vercelOidc()` next, when the agent runs on Vercel. Off Vercel, leave it out.
 3. `localDev()` last. It accepts a request only inside `eve dev` or `vercel dev`, and it is safe to leave in.
-4. `placeholderAuth()` deleted. `none()` only for a public demo with no side-effecting tool.
+4. `placeholderAuth()` deleted before the agent is deployed. It is the scaffold's working default until you choose real auth, so `eve-check --gate` only warns about it; `--gate --ship` fails. `none()` only for a public demo with no side-effecting tool.
 
-A list that holds only `localDev()` deploys an agent that answers 401 to everyone. Per-user connections need a caller whose `principalType` is `"user"`, so a custom `AuthFn` for signed-in people returns exactly that. Signing keys and passwords stay in environment variables.
+A list that holds only `localDev()` deploys an agent that answers 401 to everyone (`dev-only-auth`, a warning under `--gate` and a failure under `--ship`). Per-user connections need a caller whose `principalType` is `"user"`, so a custom `AuthFn` for signed-in people returns exactly that. Signing keys and passwords stay in environment variables.
 
 `GET /eve/v1/info` returns the authored instructions, so it serves operators only. Tool stubs for evals need `allowToolStubs: true` from the route auth result; a wrapper that grants it around `localDev()` alone grants it nowhere in production.
 

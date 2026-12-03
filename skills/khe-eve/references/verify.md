@@ -9,7 +9,7 @@ Answer each from what you ran or opened in this session, never from the code you
 
 1. Did you read the installed eve version and compare it with npm, and say so?
 2. Did you read the bundled page for each thing you wrote, in this session?
-3. Does `eve-check.mjs . --gate` end `eve-check passed`, and is every warning it printed answered by name?
+3. Does `eve-check.mjs . --gate` end `eve-check passed`, and is every warning it printed answered by name? For a project that is deployed or about to be, does `eve-check.mjs . --gate --ship` end `eve-check passed` too?
 4. Did `npm run typecheck` exit 0? (`eve build` does not type-check.)
 5. Does `eve info --json` report `status: "ready"`, 0 errors, and the thing you added?
 6. Did `eve build` exit 0?
@@ -21,11 +21,11 @@ Answer each from what you ran or opened in this session, never from the code you
 
 ## Gate lines
 
-Never intentional. The gate fails on any.
+Never intentional. `--gate` fails on any.
 
 | Line | Means | Do |
 |---|---|---|
-| `placeholder-auth` | `placeholderAuth()` is still in a channel file | Put your own authenticator first in `auth` and delete it; [gates](gates.md), The auth walk |
+
 | `unmemoized` | `fetch()` or `getSandbox()` inside `defineDynamic`, outside `ctx.memo` | Move it into `ctx.memo(key, fn)`; [durability](durability.md), Reads |
 | `memo-definition` | A `define*()` value built inside a memo callback | Memoize the data, build the definition outside |
 | `bare-tool-name` | A connection policy compares `toolName` with a name that has no `<connection>__` prefix | `toolName.endsWith("__name")`; [gates](gates.md), A connection's policy |
@@ -35,7 +35,7 @@ Never intentional. The gate fails on any.
 | `bare-succeeded` | An eval that asserts nothing beyond `t.succeeded()` | Add a behaviour check and a content check; [verifying](verifying.md), Evals |
 | `judge-no-threshold` | `t.judge(...)` with no bar | `.atLeast(0.8)` or `.gate(0.9)`, set against your own examples |
 
-Warnings. They do not fail the gate. Each one is fixed, or named in the handover with the reason it stays.
+Warnings. They do not fail `--gate`. Each one is fixed, or named in the handover with the reason it stays. The two marked "ship" fail `--gate --ship`: the scaffold's placeholder and a `localDev()`-only list are the working default while the agent runs under `eve dev`, and wrong once it is deployed or about to be.
 
 | Line | Means | Do |
 |---|---|---|
@@ -45,7 +45,8 @@ Warnings. They do not fail the gate. Each one is fixed, or named in the handover
 | `twice-fired` | A tool that looks side-effecting and carries no idempotency key | Key it, or name the check-before-act the gate could not see |
 | `open-connection` | A connection with no `approval` and no allow list | Add both, or say that every tool on the server is read-only |
 | `open-route` | `none()` or `auth: null` in a channel | Authenticate, or name the caller that is meant to be anonymous |
-| `dev-only-auth` | The eve channel's only authenticator is `localDev()` | Add the production authenticator, or say the agent is never deployed |
+| `placeholder-auth` (ship) | `placeholderAuth()` is still in a channel file | Put your own authenticator first in `auth` and delete it; [gates](gates.md), The auth walk. Under `--gate`, name it in the handover with what it blocks |
+| `dev-only-auth` (ship) | The eve channel's only authenticator is `localDev()` | Add the production authenticator, or say the agent is never deployed |
 | `hand-rolled` | A hand-written channel for a service the registry ships | `eve add channel/<name> --non-interactive`, or say what the shipped one lacks |
 | `no-evals` | A project with no eval | Write one for the change you made |
 
@@ -55,13 +56,15 @@ Warnings. They do not fail the gate. Each one is fixed, or named in the handover
 
 It reads text. It never typechecks, builds, starts or calls the agent, so it cannot tell that a turn completes, that an idempotency key is stable, that a policy returns the right status, or that an `AuthFn` verifies anything: it sees that the words are there. It does not follow I/O into a helper (`dynamic-await` is the nearest it gets), does not read `agent/lib`, and knows nothing of sandbox policy, secrets, or a rename that orphans work in flight. Passing is necessary, never sufficient: questions 4 to 9 are answered by running things.
 
+`--ship` is the gate for the `ship` job and for `verify` on a project that is deployed or about to be: it adds `placeholder-auth` and `dev-only-auth` to what fails.
+
 `eve-check inconclusive` means it could not look: no `agent/` folder, no source under it, or a file it could not read. That is never a pass.
 
 ## Symptoms
 
 | You see | Do |
 |---|---|
-| A 401 from the deployed agent on every request | `placeholder-auth` or `dev-only-auth`; [gates](gates.md), The auth walk |
+| A 401 from the deployed agent on every request | `placeholder-auth` or `dev-only-auth`, which `--gate --ship` fails before it happens; [gates](gates.md), The auth walk |
 | The external API was called twice for one request | `twice-fired`; [durability](durability.md), Effects |
 | Every model call in a turn is slow by the same amount | `unmemoized` or `dynamic-await`; [durability](durability.md), Reads |
 | A destructive connection tool ran without a card | `bare-tool-name`, or a policy that ends in `"not-applicable"` |

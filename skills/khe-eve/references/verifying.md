@@ -9,7 +9,7 @@ An eve change is proven by a turn that ran. Everything before the turn is cheap 
 
 | Step | Command | Proves | Does not prove |
 |---|---|---|---|
-| 1 | `node <skill>/scripts/eve-check.mjs . --gate` | None of the static faults in [verify](verify.md) | Anything that needs the code to run |
+| 1 | `node <skill>/scripts/eve-check.mjs . --gate` (add `--ship` for a deployed project, or when `ship` runs this loop) | None of the static faults in [verify](verify.md); with `--ship`, also no placeholder or `localDev()`-only route auth | Anything that needs the code to run |
 | 2 | `npm run typecheck` | Types | That eve discovers the files |
 | 3 | `npm exec -- eve info --json` | Discovery: `status` is `"ready"`, `diagnostics.errors` is 0, and your tool, skill or channel is listed | That it compiles |
 | 4 | `npm exec -- eve build` | It compiles and bundles | Types: `eve build` does not type-check, so a type error builds and fails at run time |

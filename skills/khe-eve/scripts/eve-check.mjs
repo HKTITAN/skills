@@ -2,12 +2,13 @@
 // eve-check: reads an eve project (agent/**, evals/**, package.json) without running it
 // and names every fault it can prove as a line.
 //
-//   node scripts/eve-check.mjs <project-dir> [--gate] [--strict] [--offline] [--self-test] [--help]
+//   node scripts/eve-check.mjs <project-dir> [--gate] [--ship] [--strict] [--offline] [--self-test] [--help]
 //
 // Zero dependencies. Node 20+. It reads text: it never builds, starts or calls the agent.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,7 +18,6 @@ const DOCS = 'node_modules/eve/docs/';
 
 // Lines that are never intentional: the gate fails on any of them.
 const NEVER = {
-  'placeholder-auth': 'placeholderAuth() still in a channel file',
   unmemoized: 'fetch() or getSandbox() inside defineDynamic and outside ctx.memo',
   'memo-definition': 'a define*() value built inside a ctx.memo callback',
   'bare-tool-name': 'a connection approval that compares toolName with a name that has no <connection>__ prefix',
@@ -36,10 +36,15 @@ const WARN = {
   'twice-fired': 'a tool that looks side-effecting and carries no idempotency key',
   'open-connection': 'a connection with no approval and no allow list',
   'open-route': 'a channel that admits a caller with no identity (none() or auth: null)',
+  'placeholder-auth': 'placeholderAuth() still in a channel file (the scaffold default until real auth is chosen)',
   'dev-only-auth': 'an eve channel whose only authenticator is localDev()',
   'hand-rolled': 'a hand-written channel for a service the registry ships',
   'no-evals': 'a project with no evals/**/*.eval.ts',
 };
+
+// Warnings that become failures under --ship: fine while the agent runs only under `eve dev`,
+// wrong the moment it is deployed or about to be.
+const SHIP = new Set(['placeholder-auth', 'dev-only-auth']);
 
 const NOT_CHECKED = [
   'whether the project typechecks, builds or starts: run `npm run typecheck`, `eve build`, `eve dev --no-ui`',
@@ -57,7 +62,7 @@ const NOT_CHECKED = [
 const HELP = `${GATE}: provable faults in an eve project, read from its files.
 
 Usage:
-  node scripts/eve-check.mjs <project-dir> [--gate] [--strict] [--offline] [--self-test] [--help]
+  node scripts/eve-check.mjs <project-dir> [--gate] [--ship] [--strict] [--offline] [--self-test] [--help]
 
 <project-dir> holds agent/ (or agents/<name>/agent/ in a workspace), and usually evals/
 and package.json. A folder with agent/ and no package.json is read as a slice: the
@@ -68,22 +73,26 @@ Each finding prints as  <line>: <file>:<n> <what> -> <the fix>
 Never intentional (the gate fails on any):
 ${Object.entries(NEVER).map(([k, v]) => `  ${`${k}:`.padEnd(20)} ${v}`).join('\n')}
 
-Warnings (answer each one in the handover):
-${Object.entries(WARN).map(([k, v]) => `  ${`${k}:`.padEnd(20)} ${v}`).join('\n')}
+Warnings (answer each one in the handover; the two marked * fail under --ship):
+${Object.entries(WARN).map(([k, v]) => `  ${`${k}:`.padEnd(20)} ${v}${SHIP.has(k) ? ' *' : ''}`).join('\n')}
 
 Also printed, never failing the gate:
   eve-version:         the installed eve, the version this skill was written against,
                        and the latest on npm (inconclusive when it cannot ask)
 
 Flags:
-  --gate       exit 1 unless every never-intentional line is at 0
-  --strict     with the gate, warnings fail it too
+  --gate       exit 1 unless every never-intentional line is at 0; warnings print and are
+               answered in the handover
+  --ship       the gate for an agent that is deployed or about to be: placeholder-auth and
+               dev-only-auth fail it too (the scaffold's placeholder is the working default
+               until real auth is chosen, so --gate alone only warns)
+  --strict     with the gate, every warning fails it
   --offline    do not ask npm for the latest eve version
   --self-test  prove the gate on examples/ and teaching/ beside this script
   --help       this text
 
 The last line is "${GATE} passed", "${GATE} failed: ..." or "${GATE} inconclusive: ...".
-Exit codes: 0 passed, 1 failed (with --gate), 2 inconclusive (no agent/ folder, no
+Exit codes: 0 passed, 1 failed (with --gate or --ship), 2 inconclusive (no agent/ folder, no
 source file under it, or a file it could not read). Inconclusive is never a pass.
 
 Not checked by the gate:
@@ -163,6 +172,31 @@ function spans(code, re) {
   return out;
 }
 
+// The bodies of `execute`, `task` and `serve` in a tool: they run when the tool is called, not before
+// each model call, so a fetch there is the tool's own work. Covers `execute({ a }) { ... }`,
+// `execute: async (a) => { ... }` and an expression body such as `execute: (a) => run(a)`.
+function callTimeBodies(code) {
+  const out = [];
+  for (const m of code.matchAll(/\b(?:execute|task|serve)\s*:?\s*(?:async\s*)?(?:function\s*\w*\s*)?\(/g)) {
+    const open = m.index + m[0].length - 1;
+    const close = closing(code, open);
+    const after = code.slice(close + 1).match(/^\s*(=>\s*)?/);
+    const i = close + 1 + after[0].length;
+    if (code[i] === '{') out.push([open, closing(code, i)]);
+    else if (after[1]) {
+      let end = i;
+      for (; end < code.length; end++) {
+        const c = code[end];
+        if (c === '(' || c === '[' || c === '{') end = closing(code, end);
+        else if (c === '"' || c === "'" || c === '`') { while (++end < code.length && code[end] !== c) if (code[end] === '\\') end++; }
+        else if (c === ',' || c === ')' || c === ']' || c === '}' || c === ';') break;
+      }
+      out.push([open, end]);
+    }
+  }
+  return out;
+}
+
 const inside = (ranges, i) => ranges.some(([a, b]) => i > a && i < b);
 const lineAt = (text, offset) => {
   let n = 1;
@@ -173,23 +207,37 @@ const lineAt = (text, offset) => {
 // ---- The lines --------------------------------------------------------------
 
 // What eve 1.0 removed or renamed, each with what replaced it and the bundled page that says so.
+// Every pattern matches the API being used (an import, a call, a property in a definition, an event
+// name compared or keyed on an eve stream), never the bare word: `const approvalKey = "k"` and a
+// foreign service's "turn.completed" string are not eve code. A last entry of 'eve' asks that the
+// file import eve; 'eval' asks that it be an eval file.
+const V26 = 'message\\.completed|action\\.result|actions\\.requested|authorization\\.required|turn\\.completed|turn\\.failed';
+const V26_KEYED = 'message\\.completed|action\\.result|actions\\.requested|authorization\\.required'; // a memory provider still keys capture on "turn.completed"
+const V26_USE = new RegExp(
+  `\\.type\\s*[!=]==?\\s*["'](?:${V26})["']` + // event.type === "turn.completed"
+  `|["'](?:${V26})["']\\s*[!=]==?\\s*[\\w.$?]+\\.type\\b` + // "turn.completed" === event.type
+  `|\\bcase\\s+["'](?:${V26})["']\\s*:` + // case "turn.completed":
+  `|\\.(?:event|notEvent|eventOrder)\\s*\\(\\s*\\[?\\s*["'](?:${V26})["']` + // t.event("turn.completed")
+  `|["'](?:${V26_KEYED})["']\\s*[(:]`, // a hook handler keyed on "message.completed"
+);
 const STALE = [
-  [/\bthresholdPercent\b/, '`thresholdPercent`', '`compaction: { threshold }`, a 0 to 1 fraction', 'guides/upgrade/agent-files.md'],
-  [/\bcredentialOwner\b/, '`credentialOwner`', '`principalType: "app" | "user"` on the connection auth', 'guides/upgrade/agent-files.md'],
-  [/\bagentWithModel\b/, '`agentWithModel`', '`agent({ models })` from `eve/tools/agent`', 'guides/upgrade/agent-files.md'],
-  [/\bapprovalKey\b/, '`approvalKey`', 'an `approval` policy; `once()` from `eve/tools/approval` remembers per tool', 'guides/upgrade/agent-files.md'],
-  [/\bdefineDurableCallback\b/, '`defineDurableCallback`', '`defineDynamic((ctx) => value)` with `ctx.memo(key, fn)`', 'guides/upgrade/agent-files.md'],
+  [/\bthresholdPercent\s*:/, '`thresholdPercent`', '`compaction: { threshold }`, a 0 to 1 fraction', 'guides/upgrade/agent-files.md'],
+  [/\bcredentialOwner\s*:/, '`credentialOwner`', '`principalType: "app" | "user"` on the connection auth', 'guides/upgrade/agent-files.md'],
+  [/\b(?:import|export)\s*(?:type\s*)?\{[^}]*\bagentWithModel\b[^}]*\}\s*from|\bagentWithModel\s*\(/, '`agentWithModel`', '`agent({ models })` from `eve/tools/agent`', 'guides/upgrade/agent-files.md'],
+  [/\bapprovalKey\s*:/, '`approvalKey`', 'an `approval` policy; `once()` from `eve/tools/approval` remembers per tool', 'guides/upgrade/agent-files.md', 'eve'],
+  [/\bimport\s*(?:type\s*)?\{[^}]*\bdefineDurableCallback\b[^}]*\}|\bdefineDurableCallback\s*\(/, '`defineDurableCallback`', 'an ordinary function in its place; read through `ctx.memo(key, fn)` inside `defineDynamic` when the result must stay fixed', 'guides/upgrade/agent-files.md'],
   [/from\s+["']workflow(\/[^"']*)?["']/, 'a bare `workflow` import', '`eve/workflow` (and `eve/workflow/api`)', 'guides/upgrade/agent-files.md'],
-  [/["']eve\/tools\/agent-router["']/, '`eve/tools/agent-router`', '`eve/tools/agent_router`', 'guides/upgrade/agent-files.md'],
-  [/["']eve\/computer-use["']/, '`eve/computer-use`', '`eve/extensions/computer-use`', 'guides/upgrade/agent-files.md'],
-  [/\.loadedSkill\s*\(/, '`loadedSkill`', '`calledSkill`', 'guides/upgrade/evals-and-cli.md'],
-  [/\.calledSubagent\s*\(/, '`calledSubagent`', '`calledAgent`', 'guides/upgrade/evals-and-cli.md'],
-  [/\.noFailedActions\s*\(/, '`noFailedActions`', '`noFailedCalls`', 'guides/upgrade/evals-and-cli.md'],
-  [/\.parked\s*\(/, '`parked()`', '`awaitingInput()`', 'guides/upgrade/evals-and-cli.md'],
-  [/\brequireInputRequest\s*\(/, '`requireInputRequest`', '`requireInteraction`', 'guides/upgrade/evals-and-cli.md'],
-  [/\binputResponses\b/, '`inputResponses`', '`answers`', 'guides/upgrade/session-events.md'],
-  [/["'](message\.completed|action\.result|actions\.requested|authorization\.required|turn\.completed|turn\.failed)["']/, 'a v26 event name', 'the v27 name: `content.completed`, `call.settled`, `call.requested`, `interaction.opened`, `turn.settled`', 'guides/upgrade/session-events.md'],
+  [/(?:from\s*|import\s*\(\s*)["']eve\/tools\/agent-router["']/, '`eve/tools/agent-router`', '`eve/tools/agent_router`', 'guides/upgrade/agent-files.md'],
+  [/(?:from\s*|import\s*\(\s*)["']eve\/computer-use(?:\/[^"']*)?["']/, '`eve/computer-use`', '`eve/extensions/computer-use`', 'guides/upgrade/agent-files.md'],
+  [/\.loadedSkill\s*\(/, '`loadedSkill`', '`calledSkill`', 'guides/upgrade/evals-and-cli.md', 'eval'],
+  [/\.calledSubagent\s*\(/, '`calledSubagent`', '`calledAgent`', 'guides/upgrade/evals-and-cli.md', 'eval'],
+  [/\.noFailedActions\s*\(/, '`noFailedActions`', '`noFailedCalls`', 'guides/upgrade/evals-and-cli.md', 'eval'],
+  [/\.parked\s*\(/, '`parked()`', '`awaitingInput()`', 'guides/upgrade/evals-and-cli.md', 'eval'],
+  [/\.requireInputRequest\s*\(/, '`requireInputRequest`', '`requireInteraction`', 'guides/upgrade/evals-and-cli.md', 'eval'],
+  [/\binputResponses\s*[:,}]|\brespond\s*\(\s*inputResponses\b/, '`inputResponses`', '`answers`', 'guides/upgrade/session-events.md', 'eve'],
+  [V26_USE, 'a v26 event name', 'the v27 name: `content.completed`, `call.settled`, `call.requested`, `interaction.opened`, `turn.settled`', 'guides/upgrade/session-events.md', 'eve'],
 ];
+const IMPORTS_EVE = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)["']eve(?:\/[^"']*)?["']/;
 
 // Channels `eve registry search channel` listed as native on 2026-12-03. A snapshot: the registry is the truth.
 const SHIPPED_CHANNELS = ['slack', 'discord', 'teams', 'telegram', 'twilio', 'linear', 'github', 'linq', 'recall', 'blooio', 'photon'];
@@ -250,13 +298,18 @@ function checkProject(root, { offline = true, shown = posix(root) } = {}) {
     const isEval = /\.eval\.[a-z]+$/.test(rel);
 
     // stale-api
-    for (const [re, what, instead, page] of STALE) {
+    const eveFile = IMPORTS_EVE.test(src);
+    for (const [re, what, instead, page, where] of STALE) {
+      if (where === 'eve' && !eveFile) continue;
+      if (where === 'eval' && !(isEval || rel.startsWith('evals/'))) continue;
       const m = src.match(re);
-      if (m) add('stale-api', f, at(m.index), `${what} was removed in eve 1.0`, `use ${instead}; ${DOCS}${page}`);
+      if (!m) continue;
+      const named = what === 'a v26 event name' ? `the v26 event name ${m[0].match(/[a-z]+(?:\.[a-z]+)+/)?.[0] ?? ''}` : what;
+      add('stale-api', f, at(m.index), `${named} was removed in eve 1.0`, `use ${instead}; ${DOCS}${page}`);
     }
 
     // channel-kind
-    for (const m of src.matchAll(/channel\??\.kind\s*[!=]==?\s*["'`]/g)) add('channel-kind', f, at(m.index), 'the kind is `channel:<file name>`, so a compare with a short name is never true', `use \`isChannel(ctx.channel, <the channel's default export>)\` from \`eve/channels\`; ${DOCS}guides/hooks.md`);
+    for (const m of src.matchAll(/channel\??\.kind\s*[!=]==?\s*["'`](?!channel:)/g)) add('channel-kind', f, at(m.index), 'the kind is `channel:<file name>`, so a compare with a short name (no `channel:` prefix) is never true', `use \`isChannel(ctx.channel, <the channel's default export>)\` from \`eve/channels\`, or compare with the prefixed \`channel:<file name>\`; ${DOCS}guides/hooks.md`);
 
     // placeholder-auth, open-route, dev-only-auth, hand-rolled
     if (inSlot('channels')) {
@@ -281,14 +334,15 @@ function checkProject(root, { offline = true, shown = posix(root) } = {}) {
     const dyn = spans(src, /\bdefineDynamic\s*\(/g);
     if (dyn.length) {
       const memo = spans(src, /\.memo\s*\(/g);
+      const calls = callTimeBodies(src);
       for (const m of src.matchAll(/(?<![.\w])fetch\s*\(|\.getSandbox\s*\(/g)) {
-        if (inside(dyn, m.index) && !inside(memo, m.index)) add('unmemoized', f, at(m.index), `\`${m[0].replace(/\s*\($/, '').replace(/^\./, 'ctx.')}()\` runs before every model call`, `wrap it in \`await ctx.memo(key, fn)\` and pick the key for its lifetime (\`ctx.session.id\`, \`ctx.turn?.id ?? null\`, a caller id); ${DOCS}guides/dynamic-capabilities/index.md`);
+        if (inside(dyn, m.index) && !inside(memo, m.index) && !inside(calls, m.index)) add('unmemoized', f, at(m.index), `\`${m[0].replace(/\s*\($/, '').replace(/^\./, 'ctx.')}()\` runs before every model call`, `wrap it in \`await ctx.memo(key, fn)\` and pick the key for its lifetime (\`ctx.session.id\`, \`ctx.turn?.id ?? null\`, a caller id); ${DOCS}guides/dynamic-capabilities/index.md`);
       }
       for (const m of src.matchAll(/\bdefine[A-Z]\w*\s*\(/g)) {
         if (inside(memo, m.index) && inside(dyn, m.index)) add('memo-definition', f, at(m.index), `\`${m[0].replace(/\s*\($/, '')}()\` is built inside a memo, which saves plain JSON only`, `memoize the data and call the define function outside the memo; ${DOCS}guides/dynamic-capabilities/index.md, Memo rules`);
       }
       for (const m of src.matchAll(/\bawait\s+([\w.$?]+)/g)) {
-        if (!inside(dyn, m.index) || inside(memo, m.index)) continue;
+        if (!inside(dyn, m.index) || inside(memo, m.index) || inside(calls, m.index)) continue;
         if (/^(ctx\.memo|ctx\.messages|Promise\.all|ctx\.getSandbox|fetch)$/.test(m[1].replace(/\?/g, ''))) continue;
         add('dynamic-await', f, at(m.index), `\`await ${m[1]}(...)\` runs before every model call`, `if it reaches a network, a database or the sandbox, move it into \`ctx.memo(key, fn)\`; ${DOCS}guides/dynamic-capabilities/index.md`);
       }
@@ -368,31 +422,38 @@ function versionLine(root, offline) {
 
 // ---- Output -----------------------------------------------------------------
 
-const fmt = (x) => `${x.line}${x.line in WARN ? ' (warning)' : ''}: ${x.file}:${x.n} ${x.what} -> ${x.fix}`;
+const fmt = (x) => `${x.line}${x.line in WARN ? (SHIP.has(x.line) ? ' (warning; fails under --ship)' : ' (warning)') : ''}: ${x.file}:${x.n} ${x.what} -> ${x.fix}`;
+
+// What fails: every never-intentional line; under --ship the warnings in SHIP; under --strict every warning.
+function verdict(findings, { ship = false, strict = false } = {}) {
+  const never = findings.filter((x) => x.line in NEVER);
+  const warn = findings.filter((x) => x.line in WARN);
+  const shipBlocking = ship ? warn.filter((x) => SHIP.has(x.line)) : [];
+  return { never, warn, shipBlocking, failed: never.length > 0 || shipBlocking.length > 0 || (strict && warn.length > 0) };
+}
 
 function main(argv) {
   const flags = new Set(argv.filter((a) => a.startsWith('--') || a === '-h'));
   const paths = argv.filter((a) => !a.startsWith('--') && a !== '-h');
   if (flags.has('--help') || flags.has('-h')) { console.log(HELP); return 0; }
   if (flags.has('--self-test')) return selfTest();
-  for (const f of flags) if (!['--gate', '--strict', '--offline'].includes(f)) { console.error(`unknown flag ${f}; see --help`); return 2; }
+  for (const f of flags) if (!['--gate', '--ship', '--strict', '--offline'].includes(f)) { console.error(`unknown flag ${f}; see --help`); return 2; }
   if (paths.length !== 1) { console.log(`${GATE} inconclusive: give one project folder (the one that holds agent/); see --help`); return 2; }
   const root = resolve(paths[0]);
   if (!existsSync(root) || !statSync(root).isDirectory()) { console.log(`${GATE} inconclusive: ${paths[0]} is not a folder`); return 2; }
 
   const strict = flags.has('--strict');
-  const gate = flags.has('--gate') || strict;
+  const ship = flags.has('--ship');
+  const gate = flags.has('--gate') || ship || strict;
   const r = checkProject(root, { offline: flags.has('--offline'), shown: paths[0] });
   for (const x of r.findings) console.log(fmt(x));
   if (r.version) console.log(r.version);
   if (r.inconclusive) { console.log(`${GATE} inconclusive: ${r.inconclusive}`); return 2; }
 
-  const never = r.findings.filter((x) => x.line in NEVER);
-  const warn = r.findings.filter((x) => x.line in WARN);
-  const failed = never.length > 0 || (strict && warn.length > 0);
+  const { never, warn, shipBlocking, failed } = verdict(r.findings, { ship, strict });
   if (warn.length) console.log(`${warn.length} warning(s): answer each one in the handover, or fix it`);
   if (failed) {
-    console.log(`${GATE} failed: ${never.length} never-intentional line(s)${strict ? `, ${warn.length} warning(s) under --strict` : ''}`);
+    console.log(`${GATE} failed: ${never.length} never-intentional line(s)${ship ? `, ${shipBlocking.length} line(s) that block --ship` : ''}${strict ? `, ${warn.length} warning(s) under --strict` : ''}`);
     return gate ? 1 : 0;
   }
   console.log(`${GATE} passed`);
@@ -425,6 +486,57 @@ function selfTest() {
       if (half === 'bad') ok(!r.inconclusive && names(r) === d, `teaching/${d}/bad raises exactly ${d} (raised: ${r.inconclusive ?? names(r)})`);
       else ok(!r.inconclusive && r.findings.length === 0, `teaching/${d}/good raises nothing (raised: ${r.inconclusive ?? names(r)})`);
     }
+  }
+
+  // placeholder-auth and dev-only-auth: the working default under --gate (a warning), a failure under --ship.
+  for (const line of SHIP) {
+    const r = checkProject(join(teaching, line, 'bad'));
+    ok(r.findings.length > 0 && !verdict(r.findings, { ship: false }).failed, `teaching/${line}/bad only warns under --gate`);
+    ok(verdict(r.findings, { ship: true }).failed, `teaching/${line}/bad fails under --ship`);
+    const g = checkProject(join(teaching, line, 'good'));
+    ok(!verdict(g.findings, { ship: true }).failed, `teaching/${line}/good passes under --ship`);
+  }
+  for (const d of gold) ok(!verdict(checkProject(join(examples, d)).findings, { ship: true }).failed, `examples/${d} passes under --ship`);
+
+  // Each stale name fires on its real use and stays quiet on the bare word; execute, task and serve bodies are not reads before a model call.
+  const probe = (files) => {
+    const dir = mkdtempSync(join(tmpdir(), 'eve-check-'));
+    try {
+      for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
+      return names(checkProject(dir));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+  const EVE = 'import { defineHook } from "eve/hooks";\n';
+  const fires = {
+    'stale-api thresholdPercent': { 'agent/agent.ts': 'export default { compaction: { thresholdPercent: 0.7 } };\n' },
+    'stale-api credentialOwner': { 'agent/lib/a.ts': 'export const auth = { credentialOwner: "app" };\n' },
+    'stale-api agentWithModel import': { 'agent/lib/a.ts': 'import { agentWithModel } from "eve/tools/agent";\nexport default agentWithModel;\n' },
+    'stale-api agentWithModel re-export': { 'agent/tools/agent.ts': 'export { agentWithModel as default } from "eve/tools/agent";\n' },
+    'stale-api approvalKey property': { 'agent/lib/a.ts': 'import { defineTool } from "eve/tools";\nexport const t = { approvalKey: (i: { id: string }) => i.id, defineTool };\n' },
+    'stale-api defineDurableCallback import': { 'agent/lib/a.ts': 'import { defineDurableCallback } from "eve/dynamic";\n' },
+    'stale-api event compare': { 'agent/lib/a.ts': `${EVE}export const f = (e: { type: string }) => e.type === "turn.completed";\n` },
+    'stale-api event case': { 'agent/lib/a.ts': `${EVE}export const f = (e: { type: string }) => { switch (e.type) { case "action.result": return 1; default: return 0; } };\n` },
+    'stale-api event handler key': { 'agent/hooks/a.ts': `${EVE}export default defineHook({ events: { "message.completed"(event) { console.log(event); } } });\n` },
+    'stale-api eval assertion': { 'agent/lib/a.ts': 'export const x = 1;\n', 'evals/a.eval.ts': 'export const run = (t: any) => { t.loadedSkill("a"); };\n' },
+    'channel-kind short name': { 'agent/hooks/a.ts': `${EVE}export default defineHook({ events: { async "turn.started"(_e, ctx) { if (ctx.channel.kind === "slack") return; } } });\n` },
+    'unmemoized fetch beside a tool body': { 'agent/tools/a.ts': 'import { defineDynamic, defineTool } from "eve/tools";\nexport default defineDynamic(async () => { const r = await fetch("https://x.test"); return defineTool({ execute: () => r }); });\n' },
+  };
+  for (const [label, files] of Object.entries(fires)) {
+    const want = label.split(' ')[0];
+    const got = probe(files);
+    ok(got.split(', ').includes(want), `${label} is raised (raised: ${got})`);
+  }
+  const quiet = {
+    'a local approvalKey': { 'agent/hooks/a.ts': `${EVE}const approvalKey = "k";\nexport default defineHook({ events: { async "turn.started"() { console.log(approvalKey); } } });\n` },
+    'a foreign "turn.completed" string and key': { 'agent/hooks/a.ts': `${EVE}const labels: Record<string, string> = { "turn.completed": "x" };\nconst name = "turn.completed";\nexport default defineHook({ events: { async "turn.started"() { console.log(labels[name]); } } });\n` },
+    'a foreign event compare in a file with no eve import': { 'agent/lib/a.ts': 'export const f = (b: { type: string }) => b.type === "turn.completed";\n' },
+    'the prefixed channel kind': { 'agent/hooks/a.ts': `${EVE}export default defineHook({ events: { async "turn.started"(_e, ctx) { if (ctx.channel.kind === "channel:slack") return; } } });\n` },
+    'a dynamic tool whose execute fetches (expression body)': { 'agent/tools/a.ts': 'import { defineDynamic, defineTool } from "eve/tools";\nexport default defineDynamic(async (ctx) => { const u = await ctx.memo("k", () => "https://x.test"); return defineTool({ execute: (a: { id: string }) => fetch(u + a.id) }); });\n' },
+    'a workflow tool whose task fetches': { 'agent/tools/a.ts': 'import { defineDynamic, defineWorkflowTool } from "eve/tools";\nconst t = defineWorkflowTool({ async task(i: { id: string }) { "use workflow"; const r = await fetch("https://x.test/" + i.id); return r.json(); } });\nexport default defineDynamic(() => ({ t }));\n' },
+  };
+  for (const [label, files] of Object.entries(quiet)) {
+    const got = probe(files);
+    ok(got === 'nothing', `${label} raises nothing (raised: ${got})`);
   }
 
   const none = checkProject(join(HERE), { shown: 'scripts' });

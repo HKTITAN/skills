@@ -77,7 +77,7 @@ Every job starts the same way: read [gotchas](references/gotchas.md) and [pov](r
 
 1. **Scaffold.** `npx eve@latest init my-agent --non-interactive`, with the user's name for `my-agent`. The target is a new or empty folder; `init` refuses a folder that holds files and no `package.json`. Never write the scaffold by hand. By [deciding](references/deciding.md), Start a project. Exit: the folder exists and `init` exited 0.
 2. **Read what it wrote**: the project's `AGENTS.md`, then `node_modules/eve/docs/README.md`. Exit: you can name the installed version.
-3. **Replace `placeholderAuth()`** in `agent/channels/eve.ts` by [gates](references/gates.md), The auth walk, or tell the user it is still there and what it blocks. Exit: the gate prints no `placeholder-auth`, or the handover names it.
+3. **Replace `placeholderAuth()`** in `agent/channels/eve.ts` by [gates](references/gates.md), The auth walk, or tell the user it is still there and that it blocks `ship`. It is the scaffold's working default until real auth is chosen, so `--gate` only warns. Exit: the gate prints no `placeholder-auth` warning, or the handover names it.
 4. **Build what was asked**, each capability as an `add` job. Exit: each one's own exits.
 5. **Run `verify`**. Exit: its exits.
 
@@ -95,7 +95,7 @@ Every job starts the same way: read [gotchas](references/gotchas.md) and [pov](r
 
 Cheapest first, by [verifying](references/verifying.md). Stop at the first failure, fix the largest fault, run again. Three rounds on the same failure, then stop and report it with its output.
 
-1. `node scripts/eve-check.mjs <project> --gate`. Exit: `eve-check passed`, and every warning fixed or answered by name.
+1. `node scripts/eve-check.mjs <project> --gate`, with `--ship` added when the project is deployed or about to be. Exit: `eve-check passed`, and every warning fixed or answered by name. Under `--gate` alone `placeholder-auth` and `dev-only-auth` are warnings the handover answers; under `--ship` they fail it.
 2. `npm run typecheck`. Exit: 0.
 3. `npm exec -- eve info --json`. Exit: `status: "ready"`, 0 errors, your capability listed.
 4. `npm exec -- eve build`. Exit: 0.
@@ -105,7 +105,7 @@ Cheapest first, by [verifying](references/verifying.md). Stop at the first failu
 
 ### ship
 
-1. **Run `verify`**. Exit: its exits. A project that fails it is a no.
+1. **Run `verify` with `--ship`**: `node scripts/eve-check.mjs <project> --gate --ship`. Exit: its exits, ending `eve-check passed` under `--ship`. A project that fails it is a no.
 2. **Answer the ten checks** in [shipping](references/shipping.md), each from a file or an output, never from what the user says. Exit: ten rows, yes or no, each with its evidence. A row with no evidence is a no.
 3. **Say yes or no**, and the rows that make it a no, worst first. Exit: one line.
 4. **Deploy only if the user asked** in this session, with the commands in [shipping](references/shipping.md); then check 10 against the deployed host. Exit: the health response and a settled turn from the deployment.
@@ -116,7 +116,7 @@ Cheapest first, by [verifying](references/verifying.md). Stop at the first failu
 - **A key built from `ctx.callId` alone.** It stops a replay and not a repeated call; [durability](references/durability.md), Effects.
 - **`once()` on a tool whose input matters.** One yes to a refund of 5 passes a refund of 5,000; [gates](references/gates.md), Which approval.
 - **A connection policy that compares the bare tool name.** `bare-tool-name`; the name is `<connection>__<tool>`.
-- **`auth: [localDev()]` shipped.** `dev-only-auth`; the deployed agent answers 401 to everyone.
+- **`auth: [localDev()]` or `placeholderAuth()` shipped.** `dev-only-auth` and `placeholder-auth` warn under `--gate` and fail under `--ship`; the deployed agent answers 401 to the people it was built for.
 - **A sleep in place of the ready line.** Wait for `[DEV] ready at`; [verifying](references/verifying.md).
 - **A no-credential turn reported as a pass, or as a bug in the change.** Hard rule 5.
 - **An eval that asserts only `t.succeeded()`.** `bare-succeeded`; it proves a turn ended.
@@ -187,7 +187,7 @@ The reply, in this order, with nothing after the last line (gold: `examples/refu
 1. What changed and where, in one sentence.
 2. `Version:` installed and latest, and the pages read.
 3. One line per effect: the file, what gates it, what keys it. For `ship`: the ten rows.
-4. `Gate:` the last line of `eve-check.mjs --gate`, pasted, and each warning left in place with its reason.
+4. `Gate:` the last line of `eve-check.mjs --gate` (`--gate --ship` for `ship`), pasted, and each warning left in place with its reason.
 5. `Ran:` each step of the loop with its exit or its stream event.
 6. `Not verified:` the last line. What nobody ran: a completed model turn when there was no credential, production auth, the deployed agent, the sandbox production will use.
 

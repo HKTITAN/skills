@@ -16,7 +16,7 @@ Every walk is ordered. Take the first yes and stop. Each row names the bundled p
 | Several agents that are addressed separately? | `npx eve@latest init <name> --agents support,research --non-interactive` |
 | Already an eve project? | Do not run `init`. Go to [staying-current](staying-current.md). |
 
-`--non-interactive` is not optional in an agent session: without it `init` opens the dev REPL and waits for a terminal. Never write `package.json`, `tsconfig.json` or the first `agent/` files by hand: the scaffold pins the Node version, the import map, the `typecheck` script and the project's `AGENTS.md`, and a hand-written one drifts from the installed version on the first line. After `init`, read the project's `AGENTS.md`. Page: `getting-started.mdx`, `reference/cli/index.md`.
+Keep `--non-interactive` in the command. The CLI reference says it scaffolds and installs, then returns without starting development, and that coding-agent invocations return either way; the flag makes the scaffold-only behaviour explicit and independent of agent detection. Never write `package.json`, `tsconfig.json` or the first `agent/` files by hand: the scaffold pins the Node version, the import map, the `typecheck` script and the project's `AGENTS.md`, and a hand-written one drifts from the installed version on the first line. After `init`, read the project's `AGENTS.md`. Page: `getting-started.mdx`, `reference/cli/index.md`.
 
 ## Registry before code
 

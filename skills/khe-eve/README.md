@@ -22,7 +22,7 @@ npx skills add HKTITAN/skills --skill khe-eve
 
 | Step | Command | Proves |
 |---|---|---|
-| 1 | `node scripts/eve-check.mjs . --gate` | None of 9 static faults is present; 9 more are warned about |
+| 1 | `node scripts/eve-check.mjs . --gate` | None of 8 static faults is present; 10 more are warned about |
 | 2 | `npm run typecheck` | Types (`eve build` does not check them) |
 | 3 | `npm exec -- eve info --json` | eve discovers the files |
 | 4 | `npm exec -- eve build` | It compiles and bundles |
@@ -65,13 +65,14 @@ After: the tool carries `approval: always()`, sends `refund:<session>:<charge>:<
 ## Verify
 
 ```bash
-node scripts/eve-check.mjs <project> --gate      # an eve project, or a slice with an agent/ folder
-node scripts/eve-check.mjs <project> --offline   # skip the npm version lookup
-node scripts/eve-check.mjs --self-test           # the gate against its examples and pairs
-node scripts/eve-check.mjs --help                # every line
+node scripts/eve-check.mjs <project> --gate         # an eve project, or a slice with an agent/ folder
+node scripts/eve-check.mjs <project> --gate --ship  # a deployed project: placeholder and dev-only auth fail too
+node scripts/eve-check.mjs <project> --offline      # skip the npm version lookup
+node scripts/eve-check.mjs --self-test              # the gate against its examples and pairs
+node scripts/eve-check.mjs --help                   # every line
 ```
 
-What it proves: no `placeholderAuth()` in a channel, no `fetch()` or `getSandbox()` in `defineDynamic` outside a memo, no definition built inside a memo, no connection policy comparing a bare tool name, no reserved `eve` name, none of the names eve 1.0 removed, no `ctx.channel.kind` comparison, no eval that asserts only `t.succeeded()`, no judge without a threshold. It warns, without failing, on a tool that looks side-effecting with no approval or no key, an open connection or route, dev-only auth, a hand-written channel the registry ships, a top-level SDK import, and a project with no evals. It prints the installed eve version beside the one this skill was written against and the latest on npm.
+What it proves: no `fetch()` or `getSandbox()` in `defineDynamic` outside a memo, no definition built inside a memo, no connection policy comparing a bare tool name, no reserved `eve` name, none of the names eve 1.0 removed, no `ctx.channel.kind` comparison, no eval that asserts only `t.succeeded()`, no judge without a threshold. It warns, without failing, on a tool that looks side-effecting with no approval or no key, an open connection or route, dev-only auth, a hand-written channel the registry ships, a top-level SDK import, and a project with no evals. `placeholderAuth()` in a channel and an `auth` list of `localDev()` alone are warnings too, because the scaffold ships them as the working default; `--ship` makes both fail, and the `ship` job runs it. It prints the installed eve version beside the one this skill was written against and the latest on npm.
 
 What it does not prove: it reads text and never typechecks, builds, starts or calls the agent. It cannot tell that a turn completes, that a key is stable or that an authenticator verifies anything. Passing is necessary, not sufficient.
 

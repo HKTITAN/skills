@@ -14,6 +14,7 @@
 | A connection tool ran without a card         | `toolName` is `<connection>__<tool>`; match with `endsWith("__name")`                                       |
 | A remote MCP server                          | `tools.allow`, not `tools.block`, and an `approval` policy                                                  |
 | 401 on every request after deploy            | Delete `placeholderAuth()`; your authenticator first, `localDev()` last                                     |
+| Before deploying                             | `eve-check.mjs . --gate --ship`; it fails on `placeholderAuth()` and on `auth: [localDev()]`                |
 | `eve dev` hangs in an agent session          | `npm exec -- eve dev --no-ui --port 2317`; wait for `[DEV] ready at`                                        |
 | Stopping the dev server                      | By the PID listening on the port, never by process name                                                     |
 | Is the turn finished                         | `turn.settled` with `outcome: "completed"` in the stream                                                    |

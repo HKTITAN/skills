@@ -24,7 +24,7 @@ eve never retries a tool that throws. The model can: it makes a fresh call with 
 
 ## Reads: memoize
 
-Every network request, database query, API call and sandbox read inside `defineDynamic` goes in `ctx.memo`. Outside a memo each one adds its latency to every model call and spends the service's rate limit every time.
+Anything inside `defineDynamic` that leaves the process (an HTTP call, a query, an SDK call, a read from the sandbox) goes in `ctx.memo`. Left outside, it makes every model call wait on it and draws on the service's rate limit each time.
 
 The key sets how long the answer stays fixed. It is a lifetime, never a dependency list.
 

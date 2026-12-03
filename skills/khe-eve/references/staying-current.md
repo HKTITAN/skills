@@ -57,7 +57,7 @@ The gate's `stale-api` line fails on these. Each has a page in `guides/upgrade/`
 | `credentialOwner` on connection auth | `principalType: "app" \| "user"` |
 | `agentWithModel` | `agent({ models })` from `eve/tools/agent` |
 | `approvalKey` | An `approval` policy; `once()` |
-| `defineDurableCallback` | `defineDynamic` with `ctx.memo` |
+| `defineDurableCallback`, `defineDurableSchema` | An ordinary function and an ordinary schema; `ctx.memo` inside `defineDynamic` for a read that must stay fixed |
 | `import ... from "workflow"` | `eve/workflow`, `eve/workflow/api` |
 | `loadedSkill`, `calledSubagent`, `noFailedActions`, `parked()` | `calledSkill`, `calledAgent`, `noFailedCalls`, `awaitingInput()` |
 | `requireInputRequest`, `inputResponses` | `requireInteraction`, `answers` |

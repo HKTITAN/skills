@@ -38,7 +38,7 @@ const check = process.argv.includes('--check')
 // .claude-plugin/plugin.json listing its skills, so the entry serves that plugin as it is; declaring
 // skills here too fails to load ("conflicting manifests"). Generating checks this against each repo.
 const REPOS = {
-  'emilkowalski/skills': { name: 'emil-kowalski', author: 'Emil Kowalski', about: "Emil Kowalski's skills: UI craft, motion, gestures, mobile feel, taste" },
+  'emilkowalski/skills': { name: 'emil-kowalski', author: 'Emil Kowalski', about: "Emil Kowalski's skills: UI craft, motion, gestures, mobile feel, taste", whole: true },
   'benjitaylor/skills': { name: 'benji-taylor', author: 'Benji Taylor', about: "Benji Taylor's Stageshow: faux product UI, still or animated" },
   'pasqualevitiello/plotter': { name: 'pasquale-vitiello', author: 'Pasquale Vitiello', about: "Pasquale Vitiello's Plotter: blueprint line illustrations as editable SVG" },
   'ronykax/skills': { name: 'rony-kati', author: 'Rony Kati', about: "Rony Kati's draw-icons: a custom SVG icon set drawn from one project DNA, checked at real size and wired into the UI" },

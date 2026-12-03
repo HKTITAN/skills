@@ -11,8 +11,8 @@
     {
       "name": "kheskills",
       "source": "./",
-      "description": "Every khe skill except the brains, as one Claude Code plugin: /kheskills:khe-auto, /kheskills:khe-content-engine, /kheskills:khe-decision, /kheskills:khe-demo, /kheskills:khe-design-tokens, /kheskills:khe-diagram, /kheskills:khe-launch-film, /kheskills:khe-package, /kheskills:khe-poteto-pyramid, /kheskills:khe-sound, /kheskills:khe-sticker, /kheskills:khe-svg, /kheskills:khe-ui. Also 4 kheAgents for orchestrated work: kheskills:khe-executor, kheskills:khe-pyramid, kheskills:khe-reviewer, kheskills:khe-router. The brains are the khe-brain plugin.",
-      "version": "1.4.1",
+      "description": "Every khe skill except the brains, as one Claude Code plugin: /kheskills:khe-auto, /kheskills:khe-content-engine, /kheskills:khe-decision, /kheskills:khe-demo, /kheskills:khe-design-tokens, /kheskills:khe-diagram, /kheskills:khe-eve, /kheskills:khe-launch-film, /kheskills:khe-package, /kheskills:khe-poteto-pyramid, /kheskills:khe-sound, /kheskills:khe-sticker, /kheskills:khe-svg, /kheskills:khe-ui. Also 4 kheAgents for orchestrated work: kheskills:khe-executor, kheskills:khe-pyramid, kheskills:khe-reviewer, kheskills:khe-router. The brains are the khe-brain plugin.",
+      "version": "1.5.0",
       "author": {
         "name": "Harshit Khemani",
         "url": "https://www.khe.money"
@@ -45,6 +45,7 @@
         "./skills/khe-demo",
         "./skills/khe-design-tokens",
         "./skills/khe-diagram",
+        "./skills/khe-eve",
         "./skills/khe-launch-film",
         "./skills/khe-package",
         "./skills/khe-poteto-pyramid",
@@ -222,6 +223,22 @@
         "./skills/vercel-optimize",
         "./skills/web-design-guidelines",
         "./skills/writing-guidelines"
+      ]
+    },
+    {
+      "name": "vercel-eve",
+      "source": {
+        "source": "github",
+        "repo": "vercel/eve"
+      },
+      "description": "Vercel's eve skill: building durable backend AI agents with the eve framework, pointing at the docs bundled with the package. Served from vercel/eve, not copied.",
+      "homepage": "https://github.com/vercel/eve",
+      "author": {
+        "name": "Vercel"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/eve"
       ]
     },
     {

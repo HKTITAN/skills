@@ -1,6 +1,6 @@
 # kheSkills
 
-> The 21 agent skills I (Harshit Khemani) use with coding agents: Claude Code, Codex, Cursor and anything else that reads a SKILL.md. Each is a folder with a SKILL.md. `khe-auto` is the router that picks the one a job needs.
+> The 22 agent skills I (Harshit Khemani) use with coding agents: Claude Code, Codex, Cursor and anything else that reads a SKILL.md. Each is a folder with a SKILL.md. `khe-auto` is the router that picks the one a job needs.
 
 ## Install
 
@@ -10,7 +10,7 @@ All of them: `npx skills add HKTITAN/skills`. One: `npx skills add HKTITAN/skill
 
 The mode that picks the playbook and runs the rest.
 
-- [khe-auto](https://raw.githubusercontent.com/HKTITAN/skills/main/skills/khe-auto/SKILL.md): The mode that runs the rest. Reads a request, picks a playbook or the one or two skills that own it, says why in a line, then does the work in order. Covers every skill in this collection: the khe skills (UI craft, design tokens, SVG, diagrams, sound, launch films), the skills by Emil Kowalski and Benji Taylor linked beside them, Vercel's `ui-sdk` and agent skills, and the engineering skills of Lauren Tan (poteto) and Matt Pocock. Use when a request names no skill, spans several, or someone says "auto", "which skill", "where do I start", "what order", "list the skills", "make this better", "I need a launch video", "build this screen", "build it with ui-sdk", "we ship Thursday", "the agent keeps doing this". When the request already names a skill, use that skill.
+- [khe-auto](https://raw.githubusercontent.com/HKTITAN/skills/main/skills/khe-auto/SKILL.md): The mode that runs the rest. Reads a request, picks a playbook or the one or two skills that own it, says why in a line, then does the work in order. Covers every skill in this collection: the khe skills (UI craft, design tokens, SVG, diagrams, sound, launch films), the skills by Emil Kowalski and Benji Taylor linked beside them, Vercel's `ui-sdk`, `eve` and agent skills, and the engineering skills of Lauren Tan (poteto) and Matt Pocock. Use when a request names no skill, spans several, or someone says "auto", "which skill", "where do I start", "what order", "list the skills", "make this better", "I need a launch video", "build this screen", "build it with ui-sdk", "we ship Thursday", "the agent keeps doing this". When the request already names a skill, use that skill.
 
 ## Design
 
@@ -42,9 +42,10 @@ Answers from one source's public writing, talks or notes, with the source named;
 
 ## Engineering
 
-How far you can trust coding agents: every correction moved to the code, a check, or verification, before a line of prose.
+How far you can trust coding agents: every correction moved to the code, a check, or verification, before a line of prose. And agents built on Vercel's eve, proven by a real turn.
 
 - [khe-poteto-pyramid](https://raw.githubusercontent.com/HKTITAN/skills/main/skills/khe-poteto-pyramid/SKILL.md): Puts every correction you give a coding agent at the highest layer of Lauren Tan's poteto pyramid that can hold it (the codebase, then lints, types and CI, then verification, then a line of prose, with human review last), builds the fix there, proves the check fails on a real past mistake, and deletes the instruction it replaces. Also sweeps a repo's history for repeated mistakes, triages an AGENTS.md or CLAUDE.md into checks and judgment calls, and audits how far agents can be trusted to merge. Use when someone says "the agent keeps doing X", "where should this fix live", "turn this into a lint", "stop it writing this again", "our AGENTS.md is too long", "can we let agents merge", "all code is slop", or names the poteto pyramid. For UI review use `khe-ui`, for a recording of the app `khe-demo`, for design corrections turned into taste rules `learn-taste` (Emil Kowalski). When unsure, `khe-auto`.
+- [khe-eve](https://raw.githubusercontent.com/HKTITAN/skills/main/skills/khe-eve/SKILL.md): Builds, changes and verifies agents on Vercel's eve framework (npm `eve`) so they survive production: scaffolds with `npx eve@latest init`, reads the installed version and its bundled docs before writing, memoizes every read in `defineDynamic`, gates and keys every side effect in code, and proves a change with a real turn instead of a green build. Four jobs: `new`, `add`, `verify`, `ship`. Use when someone says "build an eve agent", "add a tool to my agent", "npx eve init", "my eve agent calls the API twice", "is this eve agent safe to deploy", "why does my defineDynamic run so often", or a repo has an `agent/` folder and `eve` in its package.json. For Vercel deploy mechanics use `deploy-to-vercel` (Vercel), for the chat interface `khe-ui` or `ui-sdk` (Vercel), for the API surface itself Vercel's own `eve` skill and the docs bundled with the package. When unsure, `khe-auto`.
 
 ## Content
 

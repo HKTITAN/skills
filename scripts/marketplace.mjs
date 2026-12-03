@@ -44,6 +44,7 @@ const REPOS = {
   'ronykax/skills': { name: 'rony-kati', author: 'Rony Kati', about: "Rony Kati's draw-icons: a custom SVG icon set drawn from one project DNA, checked at real size and wired into the UI" },
   'vercel-labs/agent-skills': { name: 'vercel', author: 'Vercel', about: "Vercel's agent skills: React and Next.js performance, composition, deploying, the web interface and writing guidelines" },
   'vercel-labs/ui': { name: 'vercel-ui-sdk', author: 'Vercel', about: "Vercel's UI SDK skill, and the UI SDK repository's own contributor skills" },
+  'vercel/eve': { name: 'vercel-eve', author: 'Vercel', about: "Vercel's eve skill: building durable backend AI agents with the eve framework, pointing at the docs bundled with the package" },
   'mattpocock/skills': { name: 'matt-pocock', author: 'Matt Pocock', about: "Matt Pocock's engineering skills: deep modules, diagnosis, domain models, specs, guardrails", whole: true },
 }
 

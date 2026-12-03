@@ -41,6 +41,7 @@ export const GATES = {
   'khe-decision': 'khe-decision/scripts/decision-check.mjs',
   'khe-content-engine': 'khe-content-engine/scripts/content-check.mjs',
   'khe-poteto-pyramid': 'khe-poteto-pyramid/scripts/pyramid-check.mjs',
+  'khe-eve': 'khe-eve/scripts/eve-check.mjs',
   'khe-package': 'khe-package/scripts/package-check.mjs',
   'khe-auto': 'khe-auto/scripts/route-check.mjs',
 }

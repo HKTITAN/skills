@@ -2,6 +2,13 @@
 
 What changed in kheSkills, newest first. One entry per day that something a user can see changed: a skill added, a command renamed, a rule tightened. Fixes to wording inside a skill are in the commit history.
 
+## 2026-12-03
+
+### Added
+
+- `khe-eve` (in `kheskills` 1.5.0) builds, changes and verifies agents on Vercel's [eve](https://github.com/vercel/eve) framework in four jobs: `new`, `add`, `verify` and `ship`. It scaffolds with `npx eve@latest init`, reads the installed version and its bundled docs before writing, memoizes every read in `defineDynamic`, gates and keys every side effect in code, and proves a change with a real turn instead of a green build. Its gate is `eve-check.mjs`, and `khe-auto` routes to it.
+- Vercel's [eve](https://github.com/vercel/eve/blob/main/skills/eve/SKILL.md) skill is linked in `skills/eve` beside the other authors' skills and served as the `vercel-eve` plugin. `khe-auto` routes the framework's API surface to it and the procedure, the gate and the proof to `khe-eve`.
+
 ## 2026-11-29
 
 ### Added
